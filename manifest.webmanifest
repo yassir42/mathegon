@@ -1,0 +1,16 @@
+{
+  "name": "Construction Board",
+  "short_name": "Board",
+  "description": "A maths teaching board: geometry instruments, lessons, games and worksheets. Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1e2731",
+  "theme_color": "#1e2731",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
