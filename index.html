@@ -41,6 +41,15 @@ button{font-family:inherit}
 #constBtn .cdot{position:absolute;top:5px;right:7px;width:7px;height:7px;border-radius:50%;background:#f2a93b;display:none}#constBtn.has .cdot{display:block}
 #botBtn svg{width:18px;height:18px}
 #top{top:10px}#bot{bottom:10px;font-size:13px}
+#rpShield{position:fixed;inset:0;z-index:40;cursor:default;background:transparent}#rpShield[hidden],#rpBar[hidden]{display:none}
+#rpBar{position:fixed;z-index:41;left:calc(var(--sl,0px) + (100vw - var(--sl,0px)) / 2);transform:translateX(-50%);bottom:68px;display:flex;align-items:center;gap:4px;background:var(--dock);color:var(--ink);border-radius:16px;padding:6px 8px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.25);max-width:calc(100vw - var(--sl,0px) - 16px);font-size:13px}
+#rpBar .rp-play{background:#f2a93b;color:#1b222c;min-width:48px;font-size:17px}
+#rpSlider{width:min(320px,34vw);accent-color:#f2a93b;height:28px}
+#rpStep{min-width:92px;text-align:center;font-weight:600;white-space:nowrap}
+#rpBar>*{flex:none}#rpSlider{flex:1 1 auto;min-width:60px}
+#rpSpeed{min-width:54px;height:36px;border-radius:9px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;font:inherit;font-weight:600;padding:0 4px}
+#rpSpeed option{color:#111}
+@media(max-width:700px){#rpBar{gap:2px;padding:5px}#rpStep{min-width:0;font-size:12px}#rpSlider{width:22vw}#rpFirst{display:none}#rpClose .x{display:none}#rpBar .sm{padding:0 8px}}
 .sep{width:1px;align-self:stretch;background:var(--line);margin:4px 3px;flex:none}
 .tb{flex:none;min-width:46px;min-height:48px;border:0;border-radius:11px;background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:500;cursor:pointer;padding:3px 4px;touch-action:manipulation;position:relative}
 .tb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -226,6 +235,8 @@ body.noside #side{transform:translateX(-100%)}
   <button class="sm" id="z100" title="Zoom to 100%">100%</button>
   <button class="sm" id="zin" title="Zoom in" aria-label="Zoom in">+</button>
   <button class="sm" id="zfit" title="Fit everything on the page into view">Fit</button>
+  <div class="sep"></div>
+  <button class="sm" id="rpBtn" title="Replay this section step by step (R)"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Replay</button>
   <div class="sep"></div>
   <button class="sm" id="expBtn" title="Export pictures, PDFs and backup files"><svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>Export</button>
   </div>
@@ -3029,7 +3040,110 @@ function renderPage(c, pg, vw, W, H, opts) {
   drawPaper(c, vw, pg, W, H);
   for (const o of pg.objs) if (o.t === 'image' && o.locked) drawObj(c, o, s, dark);
   if (st.showTitle) drawTitle(c, pg, s, dark);
+  if (RP.on && RP.pg === pg) { RP.paint(c, s, dark); return; }
   for (const o of pg.objs) if (!(o.t === 'image' && o.locked)) drawObj(c, o, s, dark);
+}
+/* ---------- step-by-step replay ----------
+   Plays the section back in the order things were added. Lines, circles, arcs,
+   polygons and ink draw themselves; everything else fades in. Changes nothing. */
+const RP = {
+  on: false, pg: null, list: [], dur: [], start: [], total: 0, t: 0, playing: false, speed: 1, last: 0, raf: 0,
+  timeOf(o) {
+    if (o.t === 'stroke') return Math.min(1600, Math.max(260, (o.pts || []).length * 9));
+    if (o.t === 'point' || o.t === 'text') return 380;
+    if (o.t === 'image' || o.t === 'wid') return 450;
+    return 850;
+  },
+  open() {
+    const pg = page(); this.list = pg.objs.filter(o => !(o.t === 'image' && o.locked));
+    if (!this.list.length) { hint('Nothing to replay on this section yet.', 2600, true); return; }
+    this.pg = pg; this.dur = this.list.map(o => this.timeOf(o)); this.start = []; let acc = 0;
+    for (const d of this.dur) { this.start.push(acc); acc += d + 180; } // short pause between steps
+    this.total = acc; this.t = 0; this.on = true; sel = []; preview = null; closePops();
+    $('rpBar').hidden = false; $('rpShield').hidden = false; $('rpSlider').max = String(this.total); this.play(); this.sync();
+  },
+  close() { this.pause(); this.on = false; this.pg = null; $('rpBar').hidden = true; $('rpShield').hidden = true; draw(); },
+  play() { if (this.t >= this.total) this.t = 0; this.playing = true; this.last = performance.now(); cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(n => this.tick(n)); this.sync(); },
+  pause() { this.playing = false; cancelAnimationFrame(this.raf); this.sync(); },
+  tick(now) {
+    if (!this.playing) return;
+    this.t = Math.min(this.total, this.t + (now - this.last) * this.speed); this.last = now;
+    draw(); this.sync();
+    if (this.t >= this.total) { this.pause(); return; }
+    this.raf = requestAnimationFrame(n => this.tick(n));
+  },
+  stepIndex() { let k = 0; for (let i = 0; i < this.list.length; i++) if (this.t >= this.start[i]) k = i + 1; return k; },
+  go(step) { // jump to the end of a step (0 = blank page)
+    step = Math.max(0, Math.min(this.list.length, step)); this.pause();
+    this.t = step === 0 ? 0 : this.start[step - 1] + this.dur[step - 1]; draw(); this.sync();
+  },
+  sync() {
+    if (!this.on) return;
+    const k = this.stepIndex(), done = this.t >= this.total;
+    $('rpSlider').value = String(Math.round(this.t));
+    $('rpStep').textContent = 'Step ' + k + ' of ' + this.list.length;
+    const pb = $('rpPlay'); pb.textContent = this.playing ? '⏸' : (done ? '↺' : '▶');
+    pb.title = this.playing ? 'Pause (Space)' : (done ? 'Play again (Space)' : 'Play (Space)'); pb.setAttribute('aria-label', pb.title);
+  },
+  part(o, f) {
+    const lerp = (a, b) => V(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f);
+    switch (o.t) {
+      case 'stroke': { const n = o.pts.length, m = Math.max(1, Math.ceil(n * f)); return Object.assign({}, o, { pts: o.pts.slice(0, m), pr: o.pr ? o.pr.slice(0, m) : o.pr }); }
+      case 'seg': return Object.assign({}, o, { b: lerp(o.a, o.b) });
+      case 'circle': return { t: 'arc', c: o.c, r: o.r, a0: -Math.PI / 2, sw: TAU * f, color: o.color, w: o.w };
+      case 'arc': return Object.assign({}, o, { sw: o.sw * f });
+      case 'poly': {
+        const P = o.closed ? o.pts.concat([o.pts[0]]) : o.pts; if (P.length < 2) return o;
+        const L = []; let tot = 0; for (let i = 1; i < P.length; i++) { L.push(dist(P[i - 1], P[i])); tot += L[i - 1]; }
+        let want = tot * f; const out = [P[0]];
+        for (let i = 1; i < P.length; i++) { if (want >= L[i - 1]) { out.push(P[i]); want -= L[i - 1]; } else { const g = L[i - 1] ? want / L[i - 1] : 0; out.push(V(P[i - 1].x + (P[i].x - P[i - 1].x) * g, P[i - 1].y + (P[i].y - P[i - 1].y) * g)); break; } }
+        return Object.assign({}, o, { pts: out, closed: false });
+      }
+    }
+    return null; // fade in instead
+  },
+  paint(c, s, dark) {
+    for (let i = 0; i < this.list.length; i++) {
+      const o = this.list[i], f = (this.t - this.start[i]) / this.dur[i];
+      if (f <= 0) break;
+      if (f >= 1) { drawObj(c, o, s, dark); continue; }
+      const p = this.part(o, f);
+      if (p) drawObj(c, p, s, dark);
+      else { c.save(); c.globalAlpha = f; drawObj(c, o, s, dark); c.restore(); }
+    }
+  }
+};
+function setupReplay() {
+  const bar = document.createElement('div'); bar.id = 'rpBar'; bar.hidden = true; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Replay');
+  bar.innerHTML = '<button class="sm" id="rpFirst" title="Back to the start" aria-label="Back to the start">⏮</button>' +
+    '<button class="sm" id="rpPrev" title="Previous step (←)" aria-label="Previous step">◀</button>' +
+    '<button class="sm rp-play" id="rpPlay">▶</button>' +
+    '<button class="sm" id="rpNext" title="Next step (→)" aria-label="Next step">▶|</button>' +
+    '<input type="range" id="rpSlider" min="0" value="0" aria-label="Replay position">' +
+    '<span id="rpStep"></span>' +
+    '<select id="rpSpeed" aria-label="Replay speed" title="Speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>' +
+    '<button class="sm" id="rpClose" title="Close the replay (Esc)" aria-label="Close the replay">✕<span class="x">&nbsp;Close</span></button>';
+  const shield = document.createElement('div'); shield.id = 'rpShield'; shield.hidden = true; shield.title = 'Replay is playing. Close it to keep working.';
+  document.body.appendChild(shield); document.body.appendChild(bar);
+  $('rpPlay').onclick = () => RP.playing ? RP.pause() : RP.play();
+  $('rpFirst').onclick = () => RP.go(0);
+  $('rpPrev').onclick = () => { const k = RP.stepIndex(), atEnd = k && RP.t >= RP.start[k - 1] + RP.dur[k - 1]; RP.go(atEnd ? k - 1 : k - 1); };
+  $('rpNext').onclick = () => { const k = RP.stepIndex(), atEnd = k && RP.t >= RP.start[k - 1] + RP.dur[k - 1]; RP.go(atEnd || !k ? k + 1 : k); };
+  $('rpSlider').oninput = e => { RP.pause(); RP.t = +e.target.value; draw(); RP.sync(); };
+  $('rpSpeed').onchange = e => { RP.speed = +e.target.value; };
+  $('rpClose').onclick = () => RP.close();
+  $('rpBtn').addEventListener('click', () => RP.open());
+  document.addEventListener('keydown', e => {
+    const typing = e.target && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) && e.target.id !== 'rpSlider';
+    if (!RP.on) { if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'r' || e.key === 'R') && st.tool !== 'text') { /* R opens the replay */ RP.open(); e.preventDefault(); e.stopImmediatePropagation(); } return; }
+    if (e.key === 'Escape') RP.close();
+    else if (e.key === ' ') RP.playing ? RP.pause() : RP.play();
+    else if (e.key === 'ArrowRight') $('rpNext').click();
+    else if (e.key === 'ArrowLeft') $('rpPrev').click();
+    else if (e.key === 'Home') RP.go(0);
+    else return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
 }
 let frameReq = 0, inkBase = null, instBase = null;
 function requestDraw() { if (!frameReq) frameReq = requestAnimationFrame(() => { frameReq = 0; draw(); }); }
@@ -4394,6 +4508,7 @@ $('zin').addEventListener('click', () => { zoomAt(zc(), 1.25); ui(); draw(); });
 $('zout').addEventListener('click', () => { zoomAt(zc(), 0.8); ui(); draw(); });
 $('z100').addEventListener('click', () => { zoomAt(zc(), 1 / view.s); ui(); draw(); });
 $('zfit').addEventListener('click', () => { fitView(); ui(); draw(); });
+setupReplay();
 /* selection bar */
 function placeSelbar() {
   const bar = $('selbar');
