@@ -201,6 +201,13 @@ const css = `
 #cbsChip[data-s=offline] i{background:#9fb0c2}#cbsChip[data-s=error] i{background:#ff6b5e}#cbsChip[data-s=local] i{background:#7cc6ff}#cbsChip[data-s=signedout] i{background:#ff6b5e}
 #cbsMenu{position:fixed;bottom:calc(54px + env(safe-area-inset-bottom, 0px));right:12px;z-index:46;width:270px;background:#1e2731;color:#eef2f6;border-radius:14px;padding:12px;box-shadow:0 14px 34px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:8px;font:14px/1.4 "Inter Tight","Segoe UI",system-ui,sans-serif}
 #cbsMenu[hidden]{display:none}#cbsMenu .cbs-btn{min-height:40px;font-size:14px;text-align:left}
+.cbs-card textarea{border-radius:10px;border:1px solid #4a5868;background:#fff;color:#111;padding:10px 12px;font:inherit;font-weight:400;resize:vertical}
+.cbs-card textarea:focus{outline:3px solid #f2a93b;outline-offset:1px}
+.cbs-stars{display:flex;gap:4px}.cbs-stars button{width:44px;height:44px;border:0;background:none;color:#4a5868;font-size:32px;line-height:1;cursor:pointer;border-radius:8px}
+.cbs-stars button.on{color:#f2a93b}.cbs-stars button:focus-visible{outline:3px solid #f2a93b}
+.cbs-kinds{display:flex;gap:6px;flex-wrap:wrap}.cbs-kinds .cbs-btn{min-height:40px;font-size:14px;padding:0 12px;flex:1}
+.cbs-kinds .cbs-btn.on{background:#3a4a5c;border-color:#f2a93b;box-shadow:inset 0 0 0 1px #f2a93b}
+.cbs-card label.cbs-check{flex-direction:row;align-items:center;gap:8px;font-weight:400}.cbs-check input{width:20px;height:20px}
 @media(max-width:700px){#cbsChip span{display:none}#cbsChip{padding:0 11px}}`;
 function addCss() { if (!document.getElementById('cbsCss')) document.head.appendChild(el('style', { id: 'cbsCss' }, [document.createTextNode(css)])); }
 
@@ -242,7 +249,75 @@ function fillMenu() {
     menu.appendChild(el('p', { class: 'cbs-small', text: 'Your notebooks are saved on this computer only. Sign in to keep them in your account and open them on any device.', style: 'margin:0' }));
     menu.appendChild(el('button', { class: 'cbs-btn cbs-pri', type: 'button', text: 'Sign in or create an account', onclick: () => { LS.del('mode'); location.reload(); } }));
   }
+  if (ON) menu.appendChild(fbButton());
 }
+/* ---------- feedback ---------- */
+// Saved in the Supabase table "feedback" (see supabase-setup.sql). Teachers can
+// only add rows, never read them. Offline, it waits in localStorage and sends later.
+function fbButton() {
+  return el('button', { class: 'cbs-btn', type: 'button', text: '💬 Send feedback', onclick: () => { menu.hidden = true; feedbackForm(); } });
+}
+async function flushFeedback() {
+  if (!ON || !online()) return;
+  let q = LS.get('fbq', []);
+  while (q.length) {
+    const row = q[0];
+    const signed = !!(session && LS.get('mode', '') === 'account');
+    if (signed) { row.user_id = session.user.id; row.email = session.user.email; } else { row.user_id = null; }
+    let res;
+    try { res = await call('/rest/v1/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) }, signed); }
+    catch (e) { return; }
+    if ([400, 409, 413, 422].includes(res.status)) { q.shift(); LS.set('fbq', q); continue; } // a row the server can never accept: drop it
+    if (!res.ok) return; // try again later (offline, server busy, table not created yet…)
+    q.shift(); LS.set('fbq', q);
+  }
+}
+function feedbackForm() {
+  addCss();
+  const ov = el('div', { class: 'cbs-ov dim', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Send feedback' });
+  let rating = 0, kind = 'idea';
+  const stars = el('div', { class: 'cbs-stars', role: 'radiogroup', 'aria-label': 'Rating' });
+  const paint = () => [...stars.children].forEach((b, i) => { b.classList.toggle('on', i < rating); b.setAttribute('aria-checked', String(i + 1 === rating)); });
+  for (let i = 1; i <= 5; i++) stars.appendChild(el('button', { type: 'button', role: 'radio', 'aria-label': i + ' star' + (i > 1 ? 's' : ''), text: '★', onclick: () => { rating = i; paint(); } }));
+  const kinds = el('div', { class: 'cbs-kinds', role: 'radiogroup', 'aria-label': 'Type' });
+  const paintK = () => [...kinds.children].forEach(b => b.classList.toggle('on', b.dataset.k === kind));
+  [['idea', '💡 Idea'], ['problem', '🐞 Problem'], ['like', '❤️ I like']].forEach(([k, t]) =>
+    kinds.appendChild(el('button', { type: 'button', role: 'radio', 'data-k': k, class: 'cbs-btn', text: t, onclick: () => { kind = k; paintK(); } })));
+  const text = el('textarea', { rows: '5', maxlength: '2000', placeholder: 'What would make the board better for you and your class?' });
+  const contact = el('input', { type: 'checkbox' });
+  const msg = el('div', { class: 'cbs-msg', hidden: '' });
+  const signed = !!(session && LS.get('mode', '') === 'account');
+  const send = el('button', { class: 'cbs-btn cbs-pri', type: 'button', text: 'Send', onclick: async () => {
+    const m = text.value.trim();
+    if (!m && !rating) { msg.hidden = false; msg.className = 'cbs-msg err'; msg.textContent = 'Please choose a rating or write a message.'; return; }
+    const q = LS.get('fbq', []);
+    q.push({ rating: rating || null, kind, message: m.slice(0, 2000), contact_ok: contact.checked && signed,
+      device: (navigator.userAgent || '').slice(0, 300), screen: innerWidth + 'x' + innerHeight, page: location.href.slice(0, 200), created_local: new Date().toISOString() });
+    LS.set('fbq', q.slice(-20));
+    send.disabled = true;
+    await flushFeedback();
+    const left = LS.get('fbq', []).length;
+    ov.querySelector('.cbs-card').replaceChildren(el('h2', { text: 'Thank you!' }),
+      el('p', { text: left ? 'You are offline, so your feedback is saved on this computer. It will send itself when you are back online.' : 'Your feedback has been sent. It really helps make the board better.' }),
+      el('button', { class: 'cbs-btn cbs-pri', type: 'button', text: 'Close', onclick: () => ov.remove() }));
+  } });
+  ov.appendChild(el('div', { class: 'cbs-card' }, [
+    el('h2', { text: 'Send feedback' }),
+    el('p', { class: 'cbs-small', text: 'How do you find ' + APP + '?' }), stars,
+    kinds,
+    el('label', {}, [document.createTextNode('Your message'), text]),
+    signed ? el('label', { class: 'cbs-check' }, [contact, document.createTextNode('You can email me about this (' + session.user.email + ')')])
+           : el('p', { class: 'cbs-small', text: 'You are not signed in, so this is sent without your name or email.' }),
+    msg,
+    el('div', { class: 'cbs-row' }, [send, el('button', { class: 'cbs-btn', type: 'button', text: 'Cancel', onclick: () => ov.remove() })])
+  ]));
+  ov.addEventListener('keydown', e => { if (e.key === 'Escape') ov.remove(); });
+  document.body.appendChild(ov);
+  paintK(); text.focus();
+}
+window.addEventListener('online', () => flushFeedback());
+setTimeout(flushFeedback, 4000);
+
 async function signOutFlow() {
   menu.hidden = true;
   if (meta.dirty || upQueue.length) { if (online()) await push(); }
