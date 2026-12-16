@@ -369,6 +369,7 @@ function signInScreen() {
       card.appendChild(links);
       card.appendChild(el('hr', { style: 'border:0;border-top:1px solid rgba(255,255,255,.12);width:100%;margin:2px 0' }));
       card.appendChild(el('button', { class: 'cbs-btn', type: 'button', text: 'Use on this computer only (no account)', onclick: () => { LS.set('mode', 'local'); ov.remove(); resolve('local'); } }));
+      if (window.CBLang) card.appendChild(el('button', { class: 'cbs-link', type: 'button', 'data-i18n-skip': '', style: 'align-self:center', text: CBLang.lang === 'ar' ? 'English' : 'العربية', onclick: () => CBLang.toggle() }));
       const first = card.querySelector('input'); if (first) setTimeout(() => (first.value ? (card.querySelector('input[name=pw]') || first) : first).focus(), 30);
     }
     card.addEventListener('submit', async e => {

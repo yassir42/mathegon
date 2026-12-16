@@ -2,8 +2,8 @@
    Keeps the app's own files on the device so it opens with no internet.
    Calls to Supabase (sign-in and saving) always go to the network.
    Change VERSION whenever you upload a new index.html, so teachers get the update. */
-const VERSION = 'cb-v3';
-const FILES = ['./', 'index.html', 'config.js', 'sync.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const VERSION = 'cb-v4';
+const FILES = ['./', 'index.html', 'config.js', 'sync.js', 'i18n.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
