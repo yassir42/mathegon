@@ -161,10 +161,11 @@ body.noside #side{transform:translateX(-100%)}
 .empty{color:var(--mute);padding:10px;font-size:13px}
 #sideBtn{position:fixed;left:calc(var(--sl,0px) + 10px);top:10px;z-index:6;width:44px;height:44px;border-radius:12px;border:0;background:var(--dock);color:var(--ink);cursor:pointer;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
 #sideBtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
-#selbar{position:fixed;z-index:15;display:none;background:var(--dock);border-radius:12px;padding:4px;gap:2px;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
+#selbar{position:fixed;z-index:15;display:none;background:var(--dock);border-radius:12px;padding:4px;gap:2px;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px);box-sizing:border-box}
 #selbar.on{display:flex}
 #selbar button{border:0;background:transparent;color:var(--ink);min-height:36px;padding:0 9px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 #selbar button:hover{background:var(--dock2)}
+@media (max-width:600px){#selbar button{padding:0 7px;font-size:12px;min-height:34px}}
 #ctx{position:fixed;z-index:50;display:none;background:var(--dock);color:var(--ink);border-radius:12px;padding:5px;min-width:190px;box-shadow:0 14px 30px -10px rgba(0,0,0,.6)}
 #ctx.open{display:block}
 #ctx button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);min-height:36px;border-radius:8px;padding:0 10px;font-size:13.5px;cursor:pointer}
@@ -353,6 +354,7 @@ body.noside #side{transform:translateX(-100%)}
     <div><kbd>Ctrl</kbd>+<kbd>O</kbd> insert file · <kbd>Ctrl</kbd>+<kbd>N</kbd> new section</div>
     <div><kbd>Page Up</kbd> / <kbd>Page Down</kbd> change section</div>
     <div><kbd>Space</kbd> + drag to pan · scroll or pinch to zoom</div>
+    <div><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> scroll the board, or nudge what is selected</div>
     <div>Hold <kbd>Shift</kbd> for 15° steps and perfect squares and circles</div>
   </div>
   <div class="acts"><button class="pri" id="closeSet">Done</button></div>
@@ -4707,6 +4709,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { geoState = { pts: [], line: null, objs: [] }; sel = []; preview = null; drag = null; marquee = null; closePops(); closeCtx(); document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); ui(); draw(); return; }
   if (e.key === ' ') { spaceDown = true; cv.style.cursor = 'grab'; e.preventDefault(); return; }
   if (sel.length && e.key.startsWith('Arrow')) { e.preventDefault(); const step = (e.shiftKey ? 10 : 1) / view.s, d = { ArrowLeft: V(-step, 0), ArrowRight: V(step, 0), ArrowUp: V(0, -step), ArrowDown: V(0, step) }[e.key]; commit(); sel.forEach(o => moveObj(o, d)); changed(); return; }
+  if (!sel.length && !mod && !e.altKey && e.key.startsWith('Arrow')) { // nothing selected: the arrow keys scroll the board (Shift scrolls further)
+    e.preventDefault(); const sy = boardH() * (e.shiftKey ? 0.6 : 0.15), sx = boardW() * (e.shiftKey ? 0.6 : 0.15);
+    if (e.key === 'ArrowDown') view.y -= sy; else if (e.key === 'ArrowUp') view.y += sy; else if (e.key === 'ArrowRight') view.x -= sx; else if (e.key === 'ArrowLeft') view.x += sx;
+    ui(); draw(); return; }
   if (mod || e.altKey) return;
   if (k === 'k') { toggleCalc(); return; }
   if (k === 'g') { st.tool = 'geo'; st.geo = st.geo || 'line2'; sel = []; geoReset(); ui(); draw(); save(); return; }
