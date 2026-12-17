@@ -396,9 +396,37 @@ function signInScreen() {
   });
 }
 
+/* ---------- shared boards (view-only links) ---------- */
+const Share = {
+  newId() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789', b = new Uint8Array(22); crypto.getRandomValues(b); return [...b].map(x => a[x % a.length]).join(''); },
+  async put(id, title, data) {
+    if (!ON) throw new Error('Online saving is not set up.');
+    if (!session) throw new Error('Sign in to your account to share a board.');
+    if (!online()) throw new Error('You are offline. Connect to the internet to share.');
+    const res = await call('/rest/v1/shares?on_conflict=id', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify([{ id, user_id: uidNow(), title: String(title || '').slice(0, 120), data, updated_at: new Date().toISOString() }])
+    });
+    if (!res.ok) { const t = errText(await json(res), res); throw new Error(/relation .*shares|does not exist|404/i.test(t + res.status) ? 'Sharing is not switched on in Supabase yet (run supabase-shares.sql).' : t); }
+  },
+  async get(id) { // works without an account
+    const res = await call('/rest/v1/rpc/get_share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ share_id: id }) }, false);
+    if (!res.ok) throw new Error(errText(await json(res), res));
+    const rows = await json(res); return rows && rows[0] ? rows[0] : null;
+  },
+  async del(id) {
+    const res = await call('/rest/v1/shares?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+    if (!res.ok) throw new Error(errText(await json(res), res));
+  }
+};
+
 /* ---------- the public interface used by index.html ---------- */
 window.CBSync = {
   enabled: ON,
+  share: Share,
+  signedIn: () => !!(ON && session && LS.get('mode', '') === 'account'),
+  /* A student opening a shared link: no sign-in screen, no syncing. */
+  viewer() { registerSW(); if (ON) addCss(); },
   attach(h) { host = Object.assign(host, h || {}); },
   /* Called once at start, before the board loads. peekLocal() returns the state saved on this device.
      Returns null (use the local state) or { replace: true, state } (use this instead; state null = a fresh notebook). */

@@ -106,6 +106,12 @@ input[type=color]{width:44px;height:34px;border:0;background:none;padding:0;curs
 .card button,.card a.btn{min-height:40px;border-radius:10px;border:1px solid #cdd5de;background:#f3f6f9;color:#16202b;font-weight:600;font-size:14px;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .card .pri{background:#1e2731;color:#fff;border-color:#1e2731}
 .card .danger{color:#b4271f}
+.shbox{display:flex;gap:8px;width:min(560px,100%)}.shbox input{flex:1;min-width:0;height:40px;border:1px solid #cdd5de;border-radius:10px;padding:0 10px;font:inherit;font-size:13px;background:#f8fafc;color:#16202b}
+.shstate{font-size:13px}.shstate.err{color:#b4271f}
+#viewBar{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:30;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px);box-sizing:border-box;background:var(--dock);color:var(--ink);border-radius:14px;padding:6px 10px;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);font-size:14px}
+#viewBar[hidden]{display:none}#viewBar b{max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#viewBar #vbNote{color:var(--mute);font-size:12.5px;margin-right:6px}
+body.viewing #top,body.viewing #bot,body.viewing #side,body.viewing #sideBtn,body.viewing #selbar,body.viewing #calcPanel,body.viewing #lessonBar,body.viewing #quickSel,body.viewing #cbsChip{display:none!important}
+body.viewing #rpBar{bottom:16px}
 .pdfch{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(560px,100%)}
 .card .pdfch button{display:grid;gap:4px;align-content:start;text-align:start;padding:14px;min-height:96px;font-size:15px}
 .card .pdfch button small{font-weight:400;color:#5d6b7a;font-size:13px}
@@ -248,6 +254,7 @@ body.noside #side{transform:translateX(-100%)}
   <button class="sm" id="zfit" title="Fit everything on the page into view">Fit</button>
   <div class="sep"></div>
   <button class="sm" id="rpBtn" title="Replay this section step by step (R)"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Replay</button>
+  <button class="sm" id="shareBtn" title="Share this section with students (view-only link)"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Share</button>
   <div class="sep"></div>
   <button class="sm" id="expBtn" title="Export pictures, PDFs and backup files"><svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>Export</button>
   </div>
@@ -375,6 +382,21 @@ body.noside #side{transform:translateX(-100%)}
   <div id="wsList"></div>
   <div class="acts"><button class="pri" id="wsClose">Done</button></div>
 </div></div>
+
+<div class="modal" id="shareM" role="dialog" aria-label="Share with students"><div class="card">
+  <h2>Share “<span id="shName"></span>”</h2>
+  <p id="shP">Students open this link on a phone or computer, with no account. They see this section and can replay it step by step. They cannot change it.</p>
+  <div id="shBox" class="shbox"><input id="shLink" readonly aria-label="Link for students"><button class="pri" id="shCopy">Copy link</button></div>
+  <p id="shState" class="shstate"></p>
+  <div class="acts"><button id="shWa">Send on WhatsApp</button><button id="shUpd">Update the shared copy</button><button class="danger" id="shStop">Stop sharing</button><button id="shClose">Done</button></div>
+</div></div>
+
+<div id="viewBar" hidden><b id="vbTitle">Shared board</b><span id="vbNote">View only</span>
+  <button class="sm" id="vbReplay" title="Replay step by step">▶ Replay</button>
+  <button class="sm" id="vbFit" title="Fit everything into view">Fit</button>
+  <button class="sm" id="vbOut" aria-label="Zoom out" title="Zoom out">−</button>
+  <button class="sm" id="vbIn" aria-label="Zoom in" title="Zoom in">+</button>
+</div>
 
 <div class="modal" id="confirmM" role="dialog" aria-label="Confirm"><div class="card">
   <h2 id="cfH">Are you sure?</h2><p id="cfP"></p>
@@ -2627,7 +2649,10 @@ const DB = {
   del: (s, k) => DB.req(s, 'readwrite', o => o.delete(k))
 };
 let saveT = null, dbOK = false;
+// a student opening a shared link (?s=…): view only, nothing is saved on their device
+const VIEW = (() => { try { const s = new URLSearchParams(location.search).get('s'); return s && /^[A-Za-z0-9]{16,64}$/.test(s) ? s : null; } catch (e) { return null; } })();
 function save() {
+  if (VIEW) return;
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     const snapshot = JSON.parse(JSON.stringify(st));
@@ -3808,6 +3833,7 @@ function touchUp(e) {
 const touchIsGesture = e => e.pointerType === 'touch' && (st.penOnly ? st.tool !== 'select' || touches.size > 0 : st.tool === 'hand' || touches.size > 0);
 
 cv.addEventListener('pointerdown', e => { stopGlide();
+  if (VIEW) { st.tool = 'hand'; sel = []; } // a shared board can be moved and zoomed, not changed
   try { cv.setPointerCapture(e.pointerId); } catch (_) { /* pointer already gone */ } closePops(); closeCtx();
   if (e.pointerType === 'touch' && palm()) return; // palm resting while the pen writes
   if (editing) { closeText(true); if (e.pointerType !== 'touch') return; }
@@ -3996,7 +4022,7 @@ function endDrag(e) {
 cv.addEventListener('pointerup', endDrag);
 cv.addEventListener('pointercancel', e => { if (touches.has(e.pointerId)) { touchUp(e); return; } if (e.pointerType === 'pen') penBusy = false; preview = null; drag = null; pinch = null; marquee = null; pointers.delete(e.pointerId); draw(); });
 cv.addEventListener('contextmenu', e => {
-  e.preventDefault(); if (Date.now() - lastPenButton < 1500) return; const w = toW(spos(e)), o = pick(w, true);
+  e.preventDefault(); if (VIEW) return; if (Date.now() - lastPenButton < 1500) return; const w = toW(spos(e)), o = pick(w, true);
   if (!o) return;
   const A = objs();
   const many = sheetOf(o).length > 1;
@@ -4004,7 +4030,7 @@ cv.addEventListener('contextmenu', e => {
   openCtx(e.clientX, e.clientY, items);
 });
 cv.addEventListener('dblclick', e => {
-  const w = toW(spos(e));
+  if (VIEW) return; const w = toW(spos(e));
   const sh = setsq.hit(w); if (sh && sh.kind !== 'edge') { const g = setsq.centroid(); I().sq.type = I().sq.type === 45 ? 30 : 45; const g2 = setsq.centroid(); I().sq.x += g.x - g2.x; I().sq.y += g.y - g2.y; hint(I().sq.type === 45 ? 'Set square: 45°' : 'Set square: 30° / 60°', 1800, true); changed(); return; }
   if (st.tool === 'select') { const o = pick(w); if (o && o.t === 'image' && o.file) openAttachment(o); else if (o && o.t === 'text') openText(o); else if (o && o.t === 'wid' && window.LIB) LIB.open(o); }
 });
@@ -4283,9 +4309,9 @@ let dragDepth = 0;
 window.addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { dragDepth++; $('drop').classList.add('on'); e.preventDefault(); } });
 window.addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
 window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('drop').classList.remove('on'); });
-window.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('drop').classList.remove('on'); const f = [...(e.dataTransfer?.files || [])]; if (f.length) importFiles(f); });
+window.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('drop').classList.remove('on'); if (VIEW) return; const f = [...(e.dataTransfer?.files || [])]; if (f.length) importFiles(f); });
 document.addEventListener('paste', async e => {
-  if (editing || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (VIEW || editing || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   const items = [...(e.clipboardData?.items || [])], imgItem = items.find(i => i.type.startsWith('image/'));
   if (imgItem) { e.preventDefault(); const f = imgItem.getAsFile(); if (f) importImage(await readAs(f, 'url'), 'Pasted picture'); return; }
   if (clip) { e.preventDefault(); pasteClip(); return; }
@@ -4693,6 +4719,7 @@ function delSel() { if (!sel.length) return; commit(); page().objs = objs().filt
 /* keyboard */
 document.addEventListener('keydown', e => {
   const tg = e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
+  if (VIEW && !/^Arrow|^[+=-]$|^Escape$/.test(e.key)) return; // a shared board: only scrolling and zooming keys
   const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
   if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && k === 'y') { e.preventDefault(); redo(); return; }
@@ -4746,7 +4773,74 @@ function ui() {
 
 /* ---------------- start ---------------- */
 window.addEventListener('resize', () => { toggleSide(st.side); });
+/* ---------- sharing a section with students ---------- */
+function shareLink(id) { return location.origin + location.pathname + '?s=' + id; }
+function sharePayload(sec) {
+  const objs = JSON.parse(JSON.stringify(sec.objs)), B = {};
+  for (const o of objs) if (o.t === 'image') { if (blobs.has(o.src)) B[o.src] = blobs.get(o.src); if (o.file && blobs.has(o.file)) B[o.file] = blobs.get(o.file); }
+  return { v: 1, name: sec.name, paper: sec.paper, objs, blobs: B, at: Date.now() };
+}
+async function sendShare(sec, firstTime) {
+  const st2 = $('shState'), data = sharePayload(sec), size = JSON.stringify(data).length;
+  if (size > 20e6) { st2.className = 'shstate err'; st2.textContent = 'This section is too big to share (' + Math.round(size / 1e6) + ' MB; the limit is 20 MB). Try a PDF with fewer pages.'; return false; }
+  st2.className = 'shstate'; st2.textContent = firstTime ? 'Making the link…' : 'Updating the shared copy…';
+  const id = (sec.share && sec.share.id) || CBSync.share.newId();
+  try { await CBSync.share.put(id, sec.name, data); }
+  catch (e) { st2.className = 'shstate err'; st2.textContent = (e && e.message) || 'Could not share. Please try again.'; return false; }
+  sec.share = { id, at: Date.now() }; save();
+  $('shLink').value = shareLink(id); $('shBox').style.display = ''; ['shWa', 'shUpd', 'shStop'].forEach(k => $(k).style.display = '');
+  st2.textContent = 'Shared ' + new Date(sec.share.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) + '. After you change the board, press “Update the shared copy”; students see it within a few seconds.';
+  return true;
+}
+function openShare() {
+  closePops();
+  if (!window.CBSync || !CBSync.enabled) { hint('Sharing needs online saving.', 3000, true); return; }
+  if (!CBSync.signedIn()) { hint('To share a board, sign in to your account first, with the button at the bottom right.', 6000, true); return; }
+  const sec = NB().sections[NB().cs]; if (!sec) return;
+  $('shName').textContent = sec.name; $('shareM').classList.add('open');
+  const has = !!(sec.share && sec.share.id);
+  $('shBox').style.display = has ? '' : 'none'; ['shWa', 'shUpd', 'shStop'].forEach(k => $(k).style.display = has ? '' : 'none');
+  if (has) { $('shLink').value = shareLink(sec.share.id); $('shState').className = 'shstate'; $('shState').textContent = 'Already shared. Press “Update the shared copy” to send your latest changes.'; }
+  else sendShare(sec, true);
+}
+$('shareBtn').addEventListener('click', openShare);
+$('shClose').addEventListener('click', () => $('shareM').classList.remove('open'));
+$('shCopy').addEventListener('click', async () => { const v = $('shLink').value; try { await navigator.clipboard.writeText(v); } catch (e) { $('shLink').select(); document.execCommand('copy'); } hint('Link copied. Paste it in WhatsApp, Google Classroom or an email.', 3000, true); });
+$('shWa').addEventListener('click', () => { const sec = NB().sections[NB().cs]; window.open('https://wa.me/?text=' + encodeURIComponent((sec ? sec.name + ': ' : '') + $('shLink').value), '_blank'); });
+$('shUpd').addEventListener('click', () => { const sec = NB().sections[NB().cs]; if (sec) sendShare(sec, false); });
+$('shStop').addEventListener('click', () => { const sec = NB().sections[NB().cs]; if (!sec || !sec.share) return;
+  confirmBox('Stop sharing “' + sec.name + '”?', 'The link will stop working for students. Your board stays as it is.', async () => {
+    try { await CBSync.share.del(sec.share.id); } catch (e) { hint((e && e.message) || 'Could not stop sharing. Please try again.', 4000, true); return; }
+    delete sec.share; save(); $('shareM').classList.remove('open'); hint('Sharing stopped. The old link no longer opens.', 3000, true); }); });
+
+/* a student's view of a shared section */
+let viewAt = null;
+function showShared(row) {
+  const d = row.data || {}, sec = mkSection(String(d.name || row.title || 'Shared board').slice(0, 60), SECCOL[0], d.paper || { color: 'white', rule: 'grid10' });
+  sec.objs = Array.isArray(d.objs) ? d.objs.filter(o => o && typeof o.t === 'string') : [];
+  for (const k in (d.blobs || {})) if (typeof d.blobs[k] === 'string' && /^data:/.test(d.blobs[k])) { blobs.set(k, d.blobs[k]); imgs.delete(k); }
+  const nb = mkNotebook('Shared'); nb.sections = [sec]; st.nbs = [nb]; st.cn = 0; nb.cs = 0; viewAt = row.updated_at;
+  $('vbTitle').textContent = sec.name; document.title = sec.name + ' · Construction Board';
+}
+async function startViewer() {
+  document.body.classList.add('viewing'); $('viewBar').hidden = false;
+  if (window.CBSync) CBSync.viewer();
+  st = DEF(); st.tool = 'hand'; for (const k in st.inst) st.inst[k].on = false; st.side = false; st.tips = false;
+  let row = null, why = '';
+  try { row = window.CBSync ? await CBSync.share.get(VIEW) : null; } catch (e) { why = e && e.net ? 'Check the internet connection and open the link again.' : ''; }
+  if (!row) { $('vbTitle').textContent = 'This link does not open a board'; $('vbNote').textContent = why || 'The teacher may have stopped sharing it.'; ['vbReplay', 'vbFit', 'vbOut', 'vbIn'].forEach(k => $(k).style.display = 'none'); }
+  else showShared(row);
+  toggleSide(false); renderSide(); ui(); resize(); fitView(); ui(); draw();
+  $('vbReplay').onclick = () => RP.open(); $('vbFit').onclick = () => { fitView(); ui(); draw(); };
+  $('vbIn').onclick = () => { zoomAt(zc(), 1.25); ui(); draw(); }; $('vbOut').onclick = () => { zoomAt(zc(), 0.8); ui(); draw(); };
+  if (row) setInterval(async () => { // the teacher pressed "Update the shared copy": show the new version
+    if (RP.on || document.hidden) return;
+    let r = null; try { r = await CBSync.share.get(VIEW); } catch (e) { return; }
+    if (r && r.updated_at !== viewAt) { showShared(r); ui(); draw(); hint('The teacher updated the board.', 2500, true); }
+  }, 15000);
+}
 async function start() {
+  if (VIEW) { await startViewer(); return; }
   dbOK = await DB.open();
   const peekLocal = async () => { let v = dbOK ? await DB.get('kv', 'state') : null; if (!v) { try { v = JSON.parse(localStorage.getItem('cboard2') || 'null'); } catch (e) { v = null; } } return v; };
   if (window.CBSync) CBSync.attach({
