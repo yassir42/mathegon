@@ -106,6 +106,15 @@ input[type=color]{width:44px;height:34px;border:0;background:none;padding:0;curs
 .card button,.card a.btn{min-height:40px;border-radius:10px;border:1px solid #cdd5de;background:#f3f6f9;color:#16202b;font-weight:600;font-size:14px;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .card .pri{background:#1e2731;color:#fff;border-color:#1e2731}
 .card .danger{color:#b4271f}
+.pdfch{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(560px,100%)}
+.card .pdfch button{display:grid;gap:4px;align-content:start;text-align:start;padding:14px;min-height:96px;font-size:15px}
+.card .pdfch button small{font-weight:400;color:#5d6b7a;font-size:13px}
+.card .pdfch button:hover{border-color:#f2a93b;background:#fff8ec}
+@media (max-width:520px){.pdfch{grid-template-columns:1fr}}
+#wsList{display:grid;gap:8px;width:min(600px,100%)}
+.wsrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:1px solid #dfe4ea;border-radius:12px;padding:10px 12px}
+.wsrow .wsn{flex:1 1 180px;min-width:0}.wsrow .wsn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wsrow .wsn small{color:#5d6b7a}
+.card .wsrow button{min-height:34px;padding:0 10px;font-size:13px}
 .set{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center;width:min(560px,100%)}
 .set label{font-weight:500}.set small{display:block;color:#5d6b7a;font-weight:400}
 .tog{appearance:none;width:46px;height:26px;border-radius:13px;background:#c5cdd6;position:relative;cursor:pointer;transition:background .15s}
@@ -246,6 +255,9 @@ body.noside #side{transform:translateX(-100%)}
 <div id="selbar" role="toolbar" aria-label="Selection">
   <button data-s="edit" id="selEdit" style="display:none" title="Change its settings in the library">Edit</button>
   <button data-s="fold" id="selFold" style="display:none" title="Fold the selected shapes into a solid, or unfold it">Fold net</button>
+  <button data-s="openpdf" id="selOpenPdf" style="display:none" title="Open the attached PDF">Open PDF</button>
+  <button data-s="pdfpages" id="selPdfPages" style="display:none" title="Put the PDF's pages on the board as a printout">Show pages</button>
+  <button data-s="sheet" id="selSheet" style="display:none" title="Select every page of this worksheet">Whole worksheet</button>
   <button data-s="dup" title="Duplicate (Ctrl+D)">Duplicate</button>
   <button data-s="recolor" title="Choose a colour for the selection">Recolour</button>
   <button data-s="front" title="Bring to front">To front</button>
@@ -281,6 +293,7 @@ body.noside #side{transform:translateX(-100%)}
 <div class="pop" id="insPop" role="dialog" aria-label="Insert"><div class="list">
   <button data-i="file"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>PDF or picture from your computer<small>Ctrl+O</small></button>
   <button data-i="paste"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg>Paste a picture<small>Ctrl+V</small></button>
+  <button data-i="sheets"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="12" height="15" rx="1.5"/><path d="M5 6v14h11"/></svg>Worksheets in this section…</button>
   <button data-i="date"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Today's date and time</button>
   <button data-i="page"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M12 9v6M9 12h6"/></svg>New section</button>
 </div><p style="color:var(--mute);font-size:12.5px;margin:8px 4px 0">Word or PowerPoint files: in Word choose File → Save As → PDF, then insert the PDF. A PDF goes into this section page under page, set as a fixed background. You can also drag files onto the board.</p></div>
@@ -345,6 +358,22 @@ body.noside #side{transform:translateX(-100%)}
   <div class="acts"><button class="pri" id="closeSet">Done</button></div>
 </div></div>
 
+<div class="modal" id="pdfM" role="dialog" aria-label="Insert a PDF"><div class="card">
+  <h2>Insert <span id="pdfName"></span></h2>
+  <div class="pdfch">
+    <button id="pdfPrint"><b>Insert as printout</b><small>The pages go on the board, fixed in place, so you can write on them.</small></button>
+    <button id="pdfAttach"><b>Attach the file</b><small>A small PDF icon on the board. Tap it to open the PDF, or show its pages later.</small></button>
+  </div>
+  <div class="acts"><button id="pdfCancel">Cancel</button></div>
+</div></div>
+
+<div class="modal" id="wsM" role="dialog" aria-label="Worksheets in this section"><div class="card">
+  <h2>Worksheets in this section</h2>
+  <p>PDFs and pictures you inserted. Fixed ones stay behind your writing; make one movable to move, resize or bring it forward.</p>
+  <div id="wsList"></div>
+  <div class="acts"><button class="pri" id="wsClose">Done</button></div>
+</div></div>
+
 <div class="modal" id="confirmM" role="dialog" aria-label="Confirm"><div class="card">
   <h2 id="cfH">Are you sure?</h2><p id="cfP"></p>
   <div class="acts"><button class="pri danger" id="cfYes" style="background:#b4271f;border-color:#b4271f;color:#fff">Delete</button><button id="cfNo">Cancel</button></div>
@@ -379,7 +408,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",
 h1{font-size:clamp(24px,3vw,32px);line-height:1.05;margin:0 0 16px;font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<style>#fitBtn{display:none!important}body.fit .band{padding:8px}body.fit.zoomed{overflow:auto}body.fit.zoomed .band{display:block;height:auto;width:max-content;padding:8px}</style>
+<style>#fitBtn{display:none!important}body.fit .band{padding:8px!important}body.fit.zoomed{overflow:auto}body.fit.zoomed .band{display:block;height:auto;width:max-content;padding:8px}</style>
 </head>
 <body>
 <style>
@@ -3103,15 +3132,47 @@ const RP = {
     }
     return null; // fade in instead
   },
+  // which instrument drew this, placed where it was used: compass for circles and arcs,
+  // ruler (or set square) for straight lines, protractor for angles. Returns a stand-in st.inst.
+  tool(o, f) {
+    const base = st.inst, off = k => Object.assign({}, base[k], { on: false });
+    const T = { ruler: off('ruler'), prot: off('prot'), sq: off('sq'), compass: off('compass') };
+    const edge = (a, b, by) => {
+      if (dist(a, b) < 1e-6) return null; const an = Math.atan2(b.y - a.y, b.x - a.x), n = nrmv(an), gap = 0.12 * CM; // the line runs just along the edge
+      if (by === 'sq') T.sq = Object.assign({}, base.sq, { on: true, x: a.x - n.x * gap, y: a.y - n.y * gap, ang: an });
+      else T.ruler = Object.assign({}, base.ruler, { on: true, x: a.x + n.x * gap, y: a.y + n.y * gap, ang: an }); // 0 cm sits at the start point
+      return T;
+    };
+    if (o.t === 'circle' || o.t === 'arc') {
+      const a0 = o.t === 'circle' ? -Math.PI / 2 : o.a0, sw = o.t === 'circle' ? TAU : o.sw, th = a0 + sw * f;
+      T.compass = Object.assign({}, base.compass, { on: true, c: V(o.c.x, o.c.y), p: V(o.c.x + o.r * Math.cos(th), o.c.y + o.r * Math.sin(th)) });
+      return T;
+    }
+    if (o.t === 'seg') return edge(o.a, o.b, o.by);
+    if (o.t === 'stroke' && o.by && o.pts && o.pts.length === 2) return edge(o.pts[0], o.pts[1], o.by);
+    if (o.t === 'line' && o.a && o.b) return edge(o.a, o.b);
+    if (o.t === 'poly' && o.pts && o.pts.length > 1) { // the ruler follows the side being drawn
+      const P = o.closed ? o.pts.concat([o.pts[0]]) : o.pts, k = Math.min(P.length - 2, Math.floor(f * (P.length - 1)));
+      return edge(P[k], P[k + 1]);
+    }
+    if (o.t === 'angle' && o.v && o.a) { T.prot = Object.assign({}, base.prot, { on: true, c: V(o.v.x, o.v.y), ang: Math.atan2(o.a.y - o.v.y, o.a.x - o.v.x) }); return T; }
+    return null;
+  },
   paint(c, s, dark) {
+    let cur = null;
     for (let i = 0; i < this.list.length; i++) {
       const o = this.list[i], f = (this.t - this.start[i]) / this.dur[i];
       if (f <= 0) break;
       if (f >= 1) { drawObj(c, o, s, dark); continue; }
+      cur = [o, f];
       const p = this.part(o, f);
       if (p) drawObj(c, p, s, dark);
       else { c.save(); c.globalAlpha = f; drawObj(c, o, s, dark); c.restore(); }
     }
+    if (!cur) return;
+    const T = this.tool(cur[0], cur[1]); if (!T) return;
+    const keep = st.inst; st.inst = T;
+    try { drawInstruments(c, s); } catch (e) { } finally { st.inst = keep; }
   }
 };
 function setupReplay() {
@@ -3178,7 +3239,7 @@ function draw() {
   if (marquee) { ctx.save(); const a = marquee.a, b = marquee.b; ctx.fillStyle = 'rgba(242,169,59,.10)'; ctx.strokeStyle = '#f2a93b'; ctx.lineWidth = 1.5 / s; ctx.setLineDash([6 / s, 4 / s]); ctx.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y)); ctx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y)); ctx.restore(); }
   if (drag && drag.kind === 'lasso' && drag.pts.length > 1) { const L = drag.pts; ctx.save(); ctx.setLineDash([6 / s, 5 / s]); ctx.strokeStyle = '#c76a10'; ctx.lineWidth = 1.6 / s; ctx.fillStyle = 'rgba(242,169,59,.08)'; ctx.beginPath(); ctx.moveTo(L[0].x, L[0].y); for (const p of L) ctx.lineTo(p.x, p.y); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
   if (st.tool === 'geo') { ctx.save(); ctx.strokeStyle = '#f2a93b'; ctx.lineWidth = 3 / s; for (const p of geoState.pts) { ctx.beginPath(); ctx.arc(p.x, p.y, 8 / s, 0, TAU); ctx.stroke(); } if (st.geo === 'poly' && geoState.pts.length > 1) { ctx.beginPath(); geoState.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); } ctx.globalAlpha = 0.5; ctx.lineWidth = 7 / s; const hl = x => { if (!x) return; if (x.o && x.o.r && (x.kind === 'circle' || x.kind === 'arc')) { ctx.beginPath(); ctx.arc(x.o.c.x, x.o.c.y, x.o.r, 0, TAU); ctx.stroke(); } else if (x.a) { ctx.beginPath(); ctx.moveTo(x.a.x, x.a.y); ctx.lineTo(x.b.x, x.b.y); ctx.stroke(); } }; hl(geoState.line); geoState.objs.forEach(hl); ctx.restore(); }
-  drawInstruments(ctx, s);
+  if (!RP.on) drawInstruments(ctx, s); // during a replay only the replay's own tools show
   if (eraserRing) { ctx.save(); ctx.strokeStyle = 'rgba(30,39,49,.7)'; ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.2 / s; ctx.beginPath(); ctx.arc(eraserRing.p.x, eraserRing.p.y, eraserRing.r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); }
   if (snapMark) { ctx.save(); ctx.strokeStyle = '#f2a93b'; ctx.lineWidth = 2 / s; ctx.beginPath(); ctx.arc(snapMark.x, snapMark.y, 7 / s, 0, TAU); ctx.stroke(); ctx.restore(); }
   if (readout) tag(ctx, s, readout.p, readout.text, '#c76a10');
@@ -3809,7 +3870,7 @@ cv.addEventListener('pointerdown', e => { stopGlide();
   // a pen, highlighter or segment that starts on a straight edge draws a straight line along it
   if (tool === 'pen' || tool === 'hl' || tool === 'seg') {
     const eh = edgeHit(w);
-    if (eh) { const s0 = snap(w), t0 = dot(sub(s0.p, eh.o), eh.d), a = add(eh.o, mul(eh.d, t0)), pen = tool === 'hl' ? st.hl : st.pens[st.pen]; drag = { kind: 'edge', o: eh.o, d: eh.d, hl: tool === 'hl' }; preview = { t: 'seg', a, b: { ...a }, color: pen.color, w: pen.w }; return; }
+    if (eh) { const s0 = snap(w), t0 = dot(sub(s0.p, eh.o), eh.d), a = add(eh.o, mul(eh.d, t0)), pen = tool === 'hl' ? st.hl : st.pens[st.pen]; drag = { kind: 'edge', o: eh.o, d: eh.d, hl: tool === 'hl' }; preview = { t: 'seg', a, b: { ...a }, color: pen.color, w: pen.w, by: eh.inst }; return; }
   }
   // the body of an instrument: the mouse moves it; a stylus writes through it (fingers move instruments)
   if (ih && ih.kind === 'move' && !isPen) { drag = { kind: 'imove', inst: ih.inst, start: w, snapshot: JSON.parse(JSON.stringify(k[ih.inst])) }; cv.style.cursor = 'grabbing'; return; }
@@ -3906,7 +3967,7 @@ function endDrag(e) {
     case 'laser': return;
     case 'stroke': commit(); objs().push(preview); break;
     case 'snapline': case 'snapped': commit(); objs().push(preview); break;
-    case 'seg': case 'edge': if (dist(preview.a, preview.b) * view.s > 3) { commit(); objs().push(d.hl ? { t: 'stroke', pts: [preview.a, preview.b], color: preview.color, w: preview.w, hl: true } : preview); } break;
+    case 'seg': case 'edge': if (dist(preview.a, preview.b) * view.s > 3) { commit(); objs().push(d.hl ? { t: 'stroke', pts: [preview.a, preview.b], color: preview.color, w: preview.w, hl: true, by: preview.by } : preview); } break;
     case 'circ': if (preview.r * view.s > 3) { commit(); const cm = centreMark(preview.c); if (cm) objs().push(cm); objs().push(preview); } break;
     case 'shape': if (dist(preview.a, preview.b) * view.s > 4) { commit(); objs().push(preview); } break;
     case 'cradius': if (!d.moved) openRadiusBox(); else save(); break;
@@ -3936,13 +3997,14 @@ cv.addEventListener('contextmenu', e => {
   e.preventDefault(); if (Date.now() - lastPenButton < 1500) return; const w = toW(spos(e)), o = pick(w, true);
   if (!o) return;
   const A = objs();
-  const items = o.locked ? [['Make movable (remove from background)', () => { commit(); delete o.locked; st.tool = 'select'; sel = [o]; changed(); }]] : [['Select', () => { st.tool = 'select'; sel = [o]; changed(); }], ['Set as background (fixed)', () => { commit(); o.locked = true; A.splice(A.indexOf(o), 1); A.unshift(o); sel = sel.filter(x => x !== o); changed(); }], ['Bring to front', () => { commit(); A.splice(A.indexOf(o), 1); A.push(o); changed(); }], ['Delete', () => { commit(); A.splice(A.indexOf(o), 1); sel = sel.filter(x => x !== o); changed(); }, 'danger']];
+  const many = sheetOf(o).length > 1;
+  const items = o.locked ? [['Make movable (remove from background)', () => { commit(); delete o.locked; st.tool = 'select'; sel = [o]; changed(); }]].concat(many ? [['Make the whole worksheet movable', () => fixSheet(sheetOf(o), false)]] : [], [['Worksheets in this section…', openSheets]]) :[['Select', () => { st.tool = 'select'; sel = [o]; changed(); }], ['Set as background (fixed)', () => { commit(); o.locked = true; A.splice(A.indexOf(o), 1); A.unshift(o); sel = sel.filter(x => x !== o); changed(); }], ['Bring to front', () => { commit(); A.splice(A.indexOf(o), 1); A.push(o); changed(); }], ['Delete', () => { commit(); A.splice(A.indexOf(o), 1); sel = sel.filter(x => x !== o); changed(); }, 'danger']];
   openCtx(e.clientX, e.clientY, items);
 });
 cv.addEventListener('dblclick', e => {
   const w = toW(spos(e));
   const sh = setsq.hit(w); if (sh && sh.kind !== 'edge') { const g = setsq.centroid(); I().sq.type = I().sq.type === 45 ? 30 : 45; const g2 = setsq.centroid(); I().sq.x += g.x - g2.x; I().sq.y += g.y - g2.y; hint(I().sq.type === 45 ? 'Set square: 45°' : 'Set square: 30° / 60°', 1800, true); changed(); return; }
-  if (st.tool === 'select') { const o = pick(w); if (o && o.t === 'text') openText(o); else if (o && o.t === 'wid' && window.LIB) LIB.open(o); }
+  if (st.tool === 'select') { const o = pick(w); if (o && o.t === 'image' && o.file) openAttachment(o); else if (o && o.t === 'text') openText(o); else if (o && o.t === 'wid' && window.LIB) LIB.open(o); }
 });
 cv.addEventListener('wheel', e => { stopGlide();
   e.preventDefault();
@@ -4093,7 +4155,7 @@ const readAs = (file, how) => new Promise((res, rej) => { const r = new FileRead
 async function importFiles(files) {
   for (const f of files) {
     try {
-      if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) await importPDF(f);
+      if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) { const how = await askPdf(f.name); if (how === 'attach') await attachPDF(f); else if (how === 'print') await importPDF(f); }
       else if (/^image\//.test(f.type) || /\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name)) await importImage(await readAs(f, 'url'), f.name);
       else hint(`“${f.name}” isn't a PDF or picture. For Word files, save as PDF first.`, 4000, true);
     } catch (err) { progress(null); console.error(err); const why = err && err.name === 'PasswordException' ? 'it needs a password' : err && /NotReadable|NotFound/i.test(err.name || '') ? 'the file could not be read (if it is in OneDrive, make it "Always keep on this device" first)' : err && /Invalid PDF|InvalidPDF/i.test((err.name || '') + (err.message || '')) ? 'it is not a valid PDF' : (err && (err.message || err.name)) || 'part of the PDF reader could not load'; hint(`Couldn't open “${f.name}”: ${why}.`, 9000, true); }
@@ -4110,7 +4172,79 @@ async function importImage(dataURL, name, at) {
   st.tool = 'select'; sel = [o]; changed(true);
   hint('Picture inserted. Drag to move it, drag a corner to resize. To fix it in place, choose “Set as background” above it.', 5000, true);
 }
-async function importPDF(file) {
+// like OneNote: a PDF can go in as a printout (pages on the board) or as an attached file (an icon)
+function askPdf(name) {
+  return new Promise(res => {
+    const M = $('pdfM'), done = v => { M.classList.remove('open'); $('pdfPrint').onclick = $('pdfAttach').onclick = $('pdfCancel').onclick = null; res(v); };
+    $('pdfName').textContent = '“' + name + '”'; M.classList.add('open');
+    $('pdfPrint').onclick = () => done('print'); $('pdfAttach').onclick = () => done('attach'); $('pdfCancel').onclick = () => done(null);
+    $('pdfPrint').focus();
+  });
+}
+function dataToBlob(d) { const i = d.indexOf(','), bin = atob(d.slice(i + 1)), u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k); return new Blob([u], { type: (d.slice(5, i).split(';')[0]) || 'application/pdf' }); }
+function pdfIcon(name) { // the picture shown on the board for an attached PDF
+  const c = document.createElement('canvas'), W = 600, H = 168; c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.strokeStyle = '#cdd5de'; x.lineWidth = 3; x.beginPath(); x.roundRect(2, 2, W - 4, H - 4, 22); x.fill(); x.stroke();
+  x.fillStyle = '#d93025'; x.beginPath(); x.roundRect(24, 24, 96, 120, 12); x.fill();
+  x.fillStyle = '#fff'; x.font = '800 30px "Inter Tight","Segoe UI",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('PDF', 72, 86);
+  x.textAlign = 'left'; x.fillStyle = '#16202b'; x.font = '700 30px "Inter Tight","Segoe UI",sans-serif';
+  let t = name; while (x.measureText(t).width > W - 170 && t.length > 4) t = t.slice(0, -2); if (t !== name) t = t.slice(0, -1) + '…';
+  x.fillText(t, 144, 66); x.fillStyle = '#5d6b7a'; x.font = '500 24px "Inter Tight","Segoe UI",sans-serif'; x.fillText('Attached PDF · select it to open', 144, 110);
+  return c.toDataURL('image/png');
+}
+async function attachPDF(file) {
+  if (file.size > 25 * 1024 * 1024) { hint('That PDF is larger than 25 MB, too big to attach. Insert it as a printout instead.', 6000, true); return; }
+  const data = await readAs(file, 'url'), fid = addBlob(data.replace(/^data:[^;,]*/, 'data:application/pdf')), iid = addBlob(pdfIcon(file.name)), c = centerW(), w = 300, h = 84;
+  commit(); const o = { t: 'image', src: iid, file: fid, fname: file.name, x: c.x - w / 2, y: c.y - h / 2, w, h, name: file.name }; objs().push(o);
+  st.tool = 'select'; sel = [o]; changed(true);
+  hint('PDF attached. Select it and press Open PDF to read it, or Show pages to put it on the board.', 5000, true);
+}
+function openAttachment(o) {
+  const d = blobs.get(o.file); if (!d) { hint('This PDF is still downloading. Try again in a moment.', 3000, true); return; }
+  const url = URL.createObjectURL(dataToBlob(d)), w = window.open(url, '_blank');
+  if (!w) { const a = document.createElement('a'); a.href = url; a.download = o.fname || 'document.pdf'; document.body.appendChild(a); a.click(); a.remove(); }
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+async function attachmentPages(o) {
+  const d = blobs.get(o.file); if (!d) { hint('This PDF is still downloading. Try again in a moment.', 3000, true); return; }
+  try { await importPDF(new File([dataToBlob(d)], o.fname || 'document.pdf', { type: 'application/pdf' }), { at: V(o.x, o.y + o.h + CM) }); }
+  catch (err) { progress(null); hint('Could not show the pages of this PDF.', 4000, true); }
+}
+/* worksheets: the pages of one PDF belong together */
+const sheetKey = o => o.t !== 'image' ? null : o.doc || (o.page && o.name ? 'n:' + o.name.replace(/ p\.\d+$/, '') : null);
+const sheetOf = o => { const k = sheetKey(o); return k ? objs().filter(z => sheetKey(z) === k) : [o]; };
+function sheetGroups() {
+  const G = new Map(); let n = 0;
+  for (const o of objs()) { if (o.t !== 'image') continue; const k = sheetKey(o) || 'one:' + (n++); if (!G.has(k)) G.set(k, []); G.get(k).push(o); }
+  return [...G.values()];
+}
+function showSheet(list) { const b = unionBox(list); if (!b) return; const W = boardW(), H = boardH(), s = Math.max(0.1, Math.min(2, (W - 120) / Math.max(1, b.x1 - b.x0), (H - 160) / Math.max(1, Math.min(b.y1 - b.y0, (b.x1 - b.x0) * 1.5)))); view = { s, x: (W - (b.x1 - b.x0) * s) / 2 - b.x0 * s, y: 80 - b.y0 * s }; ui(); draw(); }
+function fixSheet(list, fixed) {
+  commit(); const A = objs();
+  if (fixed) { [...list].reverse().forEach(o => { o.locked = true; A.splice(A.indexOf(o), 1); A.unshift(o); }); sel = sel.filter(o => !list.includes(o)); }
+  else { list.forEach(o => delete o.locked); st.tool = 'select'; sel = list.slice(); }
+  changed();
+}
+function openSheets() {
+  const L = $('wsList'); L.textContent = ''; const groups = sheetGroups();
+  if (!groups.length) { const p = document.createElement('p'); p.textContent = 'There are no PDFs or pictures in this section yet. Use Insert → PDF or picture.'; L.appendChild(p); }
+  for (const g of groups) {
+    const o = g[0], fixed = g.every(z => z.locked), row = document.createElement('div'); row.className = 'wsrow';
+    const nm = document.createElement('div'); nm.className = 'wsn'; const b = document.createElement('b');
+    b.textContent = o.file ? o.fname || o.name : o.page ? (o.name || 'PDF').replace(/ p\.\d+$/, '') : o.name || 'Picture';
+    const sm = document.createElement('small'); sm.textContent = (o.file ? 'Attached PDF' : o.page ? (g.length === 1 ? '1 page' : g.length + ' pages') : 'Picture') + ' · ' + (fixed ? 'fixed' : 'movable');
+    nm.append(b, sm); row.appendChild(nm);
+    const btn = (t, f, cls) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; if (cls) x.className = cls; x.onclick = f; row.appendChild(x); };
+    btn('Show', () => { $('wsM').classList.remove('open'); showSheet(g); if (!fixed) { st.tool = 'select'; sel = g.slice(); ui(); draw(); } });
+    if (o.file) btn('Open PDF', () => openAttachment(o));
+    btn(fixed ? 'Make movable' : 'Fix in place', () => { fixSheet(g, !fixed); if (fixed) { $('wsM').classList.remove('open'); showSheet(g); } else openSheets(); });
+    btn('Delete', () => confirmBox('Delete “' + b.textContent + '”?', (g.length > 1 ? 'All ' + g.length + ' pages' : 'It') + ' will be removed from this section. Your writing on top stays. You can undo with Ctrl+Z.', () => { commit(); page().objs = objs().filter(z => !g.includes(z)); sel = sel.filter(z => !g.includes(z)); changed(true); openSheets(); }), 'danger');
+    L.appendChild(row);
+  }
+  $('wsM').classList.add('open');
+}
+async function importPDF(file, opts) {
+  opts = opts || {};
   progress('Opening ' + file.name + '…', 0);
   const pdfjs = await lib('pdf');
   try { pdfjs.GlobalWorkerOptions.workerSrc = document.getElementById('lib-pdfw') ? '' : 'lib/pdf.worker.min.js'; } catch (e) { /* main-thread fallback */ }
@@ -4122,7 +4256,7 @@ async function importPDF(file) {
   const n = Math.min(doc.numPages, 80), base = file.name.replace(/\.pdf$/i, '');
   if (doc.numPages > 80) hint('Only the first 80 pages were imported.', 4000, true);
   const ex = unionBox(objs()), scale = Number(st.pdfScale) || 2, made = [], skipped = [];
-  let x = ex ? ex.x0 : 0, y = ex ? ex.y1 + 2 * CM : 0;
+  let x = opts.at ? opts.at.x : ex ? ex.x0 : 0, y = opts.at ? opts.at.y : ex ? ex.y1 + 2 * CM : 0; const docId = 'doc_' + uid();
   for (let i = 1; i <= n; i++) {
     progress(`Importing page ${i} of ${n}…`, (i - 1) / n);
     let pg, vp1, vp, c;
@@ -4132,14 +4266,14 @@ async function importPDF(file) {
       await pg.render({ canvasContext: cx, viewport: vp }).promise; }
     catch (e) { console.error('page', i, e); skipped.push(i); continue; }
     const id = addBlob(c.toDataURL('image/jpeg', 0.88)), w = vp1.width * 96 / 72, h = vp1.height * 96 / 72;
-    made.push({ t: 'image', src: id, x, y, w, h, page: true, name: base + (n > 1 ? ' p.' + i : '') });
+    made.push({ t: 'image', src: id, x, y, w, h, page: true, doc: docId, locked: true, name: base + (n > 1 ? ' p.' + i : '') });
     y += h + 1 * CM;
   }
   if (!made.length) throw new Error('none of its pages could be drawn');
   commit(); objs().unshift(...made);
   progress(null); changed(true);
   const f = made[0], W = boardW(), s2 = Math.max(0.1, Math.min(2, (W - 120) / f.w)); view = { s: s2, x: (W - f.w * s2) / 2 - f.x * s2, y: 80 - f.y * s2 }; ui(); draw();
-  hint((skipped.length ? `Page${skipped.length > 1 ? 's' : ''} ${skipped.join(', ')} could not be drawn and ${skipped.length > 1 ? 'were' : 'was'} skipped. ` : '') + `${made.length} page${made.length > 1 ? 's' : ''} added. Drag a page to move it. To write on it without moving it, select it and press Set as background.`, 7000, true);
+  hint((skipped.length ? `Page${skipped.length > 1 ? 's' : ''} ${skipped.join(', ')} could not be drawn and ${skipped.length > 1 ? 'were' : 'was'} skipped. ` : '') + `${made.length} page${made.length > 1 ? 's' : ''} added as a printout, fixed so you can write on ${made.length > 1 ? 'them' : 'it'}. To move or delete it: Insert → Worksheets in this section.`, 7000, true);
 }
 function fitWidth() { const b = unionBox(objs()); if (!b) return; const W = boardW(), s = Math.max(0.1, Math.min(2, (W - 120) / Math.max(1, b.x1 - b.x0))); view = { s, x: (W - (b.x1 - b.x0) * s) / 2 - b.x0 * s, y: 80 - b.y0 * s }; ui(); draw(); }
 $('file').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; importFiles(f); });
@@ -4221,7 +4355,7 @@ async function exportPDF(sections, name) {
   } catch (e) { progress(null); hint('Could not make the PDF.', 3000, true); }
 }
 async function exportNotebook() {
-  const nb = NB(), used = new Set(); for (const sc of nb.sections) for (const o of sc.objs) if (o.t === 'image') used.add(o.src);
+  const nb = NB(), used = new Set(); for (const sc of nb.sections) for (const o of sc.objs) if (o.t === 'image') { used.add(o.src); if (o.file) used.add(o.file); }
   const b = {}; for (const id of used) if (blobs.has(id)) b[id] = blobs.get(id);
   const data = JSON.stringify({ format: 'construction-board-notebook', v: 3, saved: new Date().toISOString(), nb, blobs: b });
   await saveFile(safeName(nb.name) + ' (notebook).json', new Blob([data], { type: 'application/json' }));
@@ -4230,7 +4364,7 @@ function cleanSection(x, map) {
   const ns = mkSection(String(x.name || x.title || 'Section').slice(0, 60), /^#[0-9a-f]{6}$/i.test(x.color) ? x.color : SECCOL[0], { color: PAPERS[x.paper?.color] ? x.paper.color : 'white', rule: RULES.some(r => r[0] === x.paper?.rule) ? x.paper.rule : 'none', ...(/^#[0-9a-f]{6}$/i.test(x.paper?.lineColor || '') ? { lineColor: x.paper.lineColor } : {}) });
   ns.created = Number(x.created) || Date.now();
   if (typeof x.lesson === 'string') ns.lesson = x.lesson.slice(0, 12);
-  ns.objs = (Array.isArray(x.objs) ? x.objs : []).filter(o => o && typeof o.t === 'string').map(o => { if (o.t === 'image') o.src = map[o.src] || o.src; if (o.t === 'text') o.s = String(o.s ?? ''); return o; });
+  ns.objs = (Array.isArray(x.objs) ? x.objs : []).filter(o => o && typeof o.t === 'string').map(o => { if (o.t === 'image') { o.src = map[o.src] || o.src; if (o.file) o.file = map[o.file] || o.file; } if (o.t === 'text') o.s = String(o.s ?? ''); return o; });
   return ns;
 }
 // older files had pages inside sections: put the pages one under another on the section's board
@@ -4329,6 +4463,7 @@ function openCtx(x, y, items, colors) {
 function closeCtx() { $('ctx').classList.remove('open'); }
 function confirmBox(h, p, yes) { $('cfH').textContent = h; $('cfP').textContent = p; $('confirmM').classList.add('open'); $('cfYes').onclick = () => { $('confirmM').classList.remove('open'); yes(); }; }
 $('cfNo').addEventListener('click', () => $('confirmM').classList.remove('open'));
+$('wsClose').addEventListener('click', () => $('wsM').classList.remove('open'));
 $('addSec').addEventListener('click', () => newSection());
 $('nbSwitch').addEventListener('click', e => { e.stopPropagation(); nbMenu(); });
 $('nbname').addEventListener('change', e => { NB().name = e.target.value.trim() || 'My notebook'; save(); });
@@ -4463,6 +4598,7 @@ $('insPop').addEventListener('click', e => {
   if (b.dataset.i === 'file') $('file').click();
   if (b.dataset.i === 'paste') pasteFromButton();
   if (b.dataset.i === 'page') newSection();
+  if (b.dataset.i === 'sheets') openSheets();
   if (b.dataset.i === 'date') { const d = new Date(), s = d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); const c = centerW(); commit(); objs().push({ t: 'text', p: V(c.x - 4 * CM, c.y), s, color: st.textColor, size: st.textSize, bold: false }); changed(true); }
 });
 /* paper */
@@ -4514,6 +4650,9 @@ setupReplay();
 function placeSelbar() {
   const bar = $('selbar');
   if (!sel.length || drag) { bar.classList.remove('on'); return; }
+  { const one = sel.length === 1 && sel[0].file, shown = (id, on) => { const x = $(id); if (x) x.style.display = on ? '' : 'none'; };
+    shown('selOpenPdf', one); shown('selPdfPages', one);
+    shown('selSheet', sel.some(o => sheetKey(o) && sheetOf(o).some(z => !sel.includes(z)))); }
   const b = selBox(), r = cv.getBoundingClientRect(), p = toS(V((b.x0 + b.x1) / 2, b.y0));
   bar.classList.add('on'); const w = bar.offsetWidth;
   bar.style.left = Math.max(r.left + 8, Math.min(innerWidth - w - 8, r.left + p.x - w / 2)) + 'px';
@@ -4538,11 +4677,14 @@ function recolorPop(b) {
 $('selbar').addEventListener('click', e => {
   const b = e.target.closest('[data-s]'); if (!b || !sel.length) return; const a = b.dataset.s, A = objs();
   if (a === 'del') delSel();
+  if (a === 'openpdf') { const o = sel.find(z => z.file); if (o) openAttachment(o); return; }
+  if (a === 'pdfpages') { const o = sel.find(z => z.file); if (o) attachmentPages(o); return; }
+  if (a === 'sheet') { const all = new Set(); sel.forEach(o => sheetOf(o).forEach(z => all.add(z))); commit(); all.forEach(z => delete z.locked); sel = [...all]; changed(); hint(sel.length + ' pages selected: move, delete or set them as background together.', 2500, true); return; }
   if (a === 'dup') { copySel(); pasteClip(); }
   if (a === 'recolor') { recolorPop(b); return; }
   if (a === 'front') { commit(); sel.forEach(o => { A.splice(A.indexOf(o), 1); A.push(o); }); changed(); }
   if (a === 'back') { commit(); [...sel].reverse().forEach(o => { A.splice(A.indexOf(o), 1); A.unshift(o); }); changed(); }
-  if (a === 'lock') { commit(); [...sel].reverse().forEach(o => { o.locked = true; A.splice(A.indexOf(o), 1); A.unshift(o); }); sel = []; changed(); hint('Set as background: it stays fixed and you can write over it. Right-click it to make it movable again.', 3500, true); }
+  if (a === 'lock') { commit(); [...sel].reverse().forEach(o => { o.locked = true; A.splice(A.indexOf(o), 1); A.unshift(o); }); sel = []; changed(); hint('Set as background: it stays fixed and you can write over it. To move it again: Insert → Worksheets in this section.', 4000, true); }
 });
 function delSel() { if (!sel.length) return; commit(); page().objs = objs().filter(o => !sel.includes(o)); sel = []; changed(true); }
 
@@ -4628,12 +4770,12 @@ async function start() {
   if (!st.nbs[st.cn]) st.cn = 0; if (!NB().sections[NB().cs]) NB().cs = 0;
   if (dbOK) {
     const keys = await DB.keys('blobs') || [], used = new Set();
-    for (const nb of st.nbs) for (const x of nb.sections) for (const o of x.objs) if (o.t === 'image') used.add(o.src);
+    for (const nb of st.nbs) for (const x of nb.sections) for (const o of x.objs) if (o.t === 'image') { used.add(o.src); if (o.file) used.add(o.file); }
     for (const k of keys) { if (used.has(k)) { const v = await DB.get('blobs', k); if (v) blobs.set(k, v); } else DB.del('blobs', k); }
   }
   if (window.CBSync) {
     const used = new Set();
-    for (const nb of st.nbs) for (const x of nb.sections) for (const o of x.objs) if (o.t === 'image') used.add(o.src);
+    for (const nb of st.nbs) for (const x of nb.sections) for (const o of x.objs) if (o.t === 'image') { used.add(o.src); if (o.file) used.add(o.file); }
     if (fromSync && fromSync.replace) save(); // keep the account's copy on this device too
     CBSync.loaded(JSON.parse(JSON.stringify(st)));
     CBSync.syncBlobs([...used], id => blobs.has(id));
