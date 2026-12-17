@@ -237,6 +237,7 @@ const T = {
   'Use on this computer only (no account, for 7 days)': 'استخدام على هذا الجهاز فقط (بدون حساب، لمدة 7 أيام)',
   'Use on this computer only (1 day left)': 'استخدام على هذا الجهاز فقط (بقي يوم واحد)',
   'Try again': 'حاول مرة أخرى',
+  'This attachment is not a PDF, so it will not be opened.': 'هذا المرفق ليس ملف PDF، لذلك لن يتم فتحه.',
   'Loading the lessons from your account…': 'جارٍ تحميل الدروس من حسابك…',
   'Welcome to Construction Board': 'مرحبًا بك في Construction Board',
   'Start using the board straight away, or make a free account to save your work.': 'ابدأ استخدام السبورة فورًا، أو أنشئ حسابًا مجانيًا لحفظ عملك.',

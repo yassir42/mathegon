@@ -4229,7 +4229,10 @@ async function attachPDF(file) {
 }
 function openAttachment(o) {
   const d = blobs.get(o.file); if (!d) { hint('This PDF is still downloading. Try again in a moment.', 3000, true); return; }
-  const url = URL.createObjectURL(dataToBlob(d)), w = window.open(url, '_blank');
+  // Only ever open a real PDF, and always as a PDF: a file disguised as a web page must not run inside the board.
+  let head = ''; try { head = atob(d.slice(d.indexOf(',') + 1, d.indexOf(',') + 9)); } catch (e) { head = ''; }
+  if (!head.startsWith('%PDF')) { hint('This attachment is not a PDF, so it will not be opened.', 4000, true); return; }
+  const raw = dataToBlob(d), url = URL.createObjectURL(new Blob([raw], { type: 'application/pdf' })), w = window.open(url, '_blank');
   if (!w) { const a = document.createElement('a'); a.href = url; a.download = o.fname || 'document.pdf'; document.body.appendChild(a); a.click(); a.remove(); }
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
@@ -4424,6 +4427,8 @@ async function openNotebookFile(f) {
 
 /* ---------------- sidebar ---------------- */
 let renaming = null;
+// a section colour from a notebook file or account is only ever used as a colour, never as page code
+const safeCol = c => /^#[0-9a-f]{3,8}$/i.test(String(c)) ? c : SECCOL[7];
 function renderSide() {
   if (!(renaming && renaming.kind === 'nb') && document.activeElement !== $('nbname')) $('nbname').value = NB().name;
   const q = $('search').value.trim().toLowerCase();
@@ -4431,14 +4436,14 @@ function renderSide() {
     const hits = [];
     st.nbs.forEach((nb, ni) => nb.sections.forEach((x, si) => { const txt = secText(x).toLowerCase(); if (x.name.toLowerCase().includes(q) || txt.includes(q) || nb.name.toLowerCase().includes(q)) hits.push({ nb, ni, x, si, txt }); }));
     $('secHead').textContent = `RESULTS (${hits.length})`;
-    $('secs').innerHTML = hits.length ? hits.map(h => { const at = h.txt.indexOf(q), snip = at >= 0 ? '…' + h.txt.slice(Math.max(0, at - 18), at + 30) + '…' : h.nb.name; return `<div class="si" data-go="${h.ni},${h.si}" tabindex="0"><span class="dot" style="background:${h.x.color}"></span><span class="nm">${esc(h.x.name)}<span class="meta">${esc(snip)}</span></span></div>`; }).join('') : '<div class="empty">Nothing matches.</div>';
+    $('secs').innerHTML = hits.length ? hits.map(h => { const at = h.txt.indexOf(q), snip = at >= 0 ? '…' + h.txt.slice(Math.max(0, at - 18), at + 30) + '…' : h.nb.name; return `<div class="si" data-go="${h.ni},${h.si}" tabindex="0"><span class="dot" style="background:${safeCol(h.x.color)}"></span><span class="nm">${esc(h.x.name)}<span class="meta">${esc(snip)}</span></span></div>`; }).join('') : '<div class="empty">Nothing matches.</div>';
     return;
   }
   $('secHead').textContent = 'SECTIONS';
   $('secs').innerHTML = NB().sections.map((x, i) => {
-    if (renaming && renaming.kind === 'sec' && renaming.id === x.id) return `<div class="si cur"><span class="dot" style="background:${x.color}"></span><input data-ren="${x.id}" value="${esc(x.name)}" maxlength="60" aria-label="Section name"></div>`;
+    if (renaming && renaming.kind === 'sec' && renaming.id === x.id) return `<div class="si cur"><span class="dot" style="background:${safeCol(x.color)}"></span><input data-ren="${esc(x.id)}" value="${esc(x.name)}" maxlength="60" aria-label="Section name"></div>`;
     const n = x.objs.filter(o => o.t === 'image').length;
-    return `<div class="si ${i === NB().cs ? 'cur' : ''}" role="listitem" data-sec="${i}" tabindex="0"><span class="dot" style="background:${x.color}"></span><span class="nm">${esc(x.name)}<span class="meta">${fmtDate(x.created)}${n ? ' · ' + n + ' picture' + (n > 1 ? 's' : '') : ''}</span></span><button class="mo" data-smenu="${i}" aria-label="Section options">⋯</button></div>`;
+    return `<div class="si ${i === NB().cs ? 'cur' : ''}" role="listitem" data-sec="${i}" tabindex="0"><span class="dot" style="background:${safeCol(x.color)}"></span><span class="nm">${esc(x.name)}<span class="meta">${fmtDate(x.created)}${n ? ' · ' + n + ' picture' + (n > 1 ? 's' : '') : ''}</span></span><button class="mo" data-smenu="${i}" aria-label="Section options">⋯</button></div>`;
   }).join('');
   const inp = document.querySelector('[data-ren]'); if (inp) { inp.focus(); inp.select(); }
 }
