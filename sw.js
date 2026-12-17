@@ -1,8 +1,8 @@
-﻿/* Construction Board â€” offline cache.
+/* Construction Board — offline cache.
    Keeps the app's own files on the device so it opens with no internet.
    Calls to Supabase (sign-in and saving) always go to the network.
    Change VERSION whenever you upload a new index.html, so teachers get the update. */
-const VERSION = 'cb-v8';
+const VERSION = 'cb-v9';
 const FILES = ['./', 'index.html', 'config.js', 'sync.js', 'i18n.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

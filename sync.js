@@ -337,7 +337,7 @@ async function signOutFlow() {
     ? 'Some changes have not uploaded yet (no internet). They stay on this computer, and will upload next time you sign in here.'
     : 'Everything is saved in your account. On a shared computer, remove your notebooks from it so the next person cannot see them.', opts);
   if (pick === 'cancel' || !pick) return;
-  if (pick === 'wipe') { await host.wipe(); meta = { uid: null, remoteAt: null, dirty: false, hash: null }; saveMeta(); LS.del(upKey()); }
+  if (pick === 'wipe') { await host.wipe(); await lessonWipe(); meta = { uid: null, remoteAt: null, dirty: false, hash: null }; saveMeta(); LS.del(upKey()); }
   await Auth.signOut(); LS.del('mode'); location.reload();
 }
 
@@ -435,10 +435,42 @@ const Share = {
   }
 };
 
+/* ---------- ready-made lessons ----------
+   They are not in the app's code (which anyone can read on GitHub). They live in a private Supabase
+   Storage bucket "lessons" that only signed-in accounts can read (supabase-lessons.sql), and a copy is
+   kept in this device's IndexedDB so lessons still work offline. */
+const LESSON_FILE = '/storage/v1/object/authenticated/lessons/lessons.json';
+function lessonDb() {
+  return new Promise((res, rej) => { const r = indexedDB.open('cb-lessons', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+async function lessonGet() { try { const d = await lessonDb(); return await new Promise(res => { const q = d.transaction('f').objectStore('f').get('pack'); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
+async function lessonPut(v) { try { const d = await lessonDb(); await new Promise(res => { const tx = d.transaction('f', 'readwrite'); tx.objectStore('f').put(v, 'pack'); tx.oncomplete = res; tx.onerror = res; }); } catch (e) { /* storage full or off */ } }
+async function lessonWipe() { try { const d = await lessonDb(); await new Promise(res => { const tx = d.transaction('f', 'readwrite'); tx.objectStore('f').clear(); tx.oncomplete = res; tx.onerror = res; }); } catch (e) { /* nothing saved */ } }
+/* Calls onPack(lessons) with the saved copy, then again if the account has a newer one.
+   Returns 'ok', 'offline' (nothing could be downloaded), 'off' (not signed in) or an error message. */
+async function lessons(onPack) {
+  if (!ON || !session || LS.get('mode', '') !== 'account') return 'off';
+  const saved = await lessonGet();
+  if (saved && saved.data && saved.uid === uidNow()) onPack(saved.data);
+  if (!online()) return saved ? 'ok' : 'offline';
+  try {
+    const t = await token(); if (!t) return 'off';
+    const headers = { apikey: KEY, Authorization: 'Bearer ' + t };
+    if (saved && saved.etag && saved.uid === uidNow()) headers['If-None-Match'] = saved.etag;
+    const res = await fetch(BASE + LESSON_FILE, { headers, cache: 'no-store' });
+    if (res.status === 304) return 'ok';
+    if (!res.ok) { const m = errText(await json(res), res); return saved ? 'ok' : (/not.?found|404|bucket/i.test(m + res.status) ? 'The lessons are not on the server yet.' : m); }
+    const data = await res.json();
+    await lessonPut({ data, etag: res.headers.get('ETag') || '', uid: uidNow(), at: Date.now() });
+    onPack(data); return 'ok';
+  } catch (e) { return saved ? 'ok' : 'offline'; }
+}
+
 /* ---------- the public interface used by index.html ---------- */
 window.CBSync = {
   enabled: ON,
   share: Share,
+  lessons,
   signedIn: () => !!(ON && session && LS.get('mode', '') === 'account'),
   /* A student opening a shared link: no sign-in screen, no syncing. */
   viewer() { registerSW(); if (ON) addCss(); },
