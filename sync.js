@@ -221,7 +221,7 @@ function addCss() { if (!document.getElementById('cbsCss')) document.head.append
 /* ---------- status chip and account menu ---------- */
 const LABEL = {
   synced: 'Saved online', saving: 'Saving online…', pending: 'Waiting to upload', offline: 'Offline · saved here',
-  error: 'Not saved online', local: 'This computer only', signedout: 'Signed out · sign in again', idle: 'Online saving'
+  error: 'Not saved online', local: 'Guest · this computer only', signedout: 'Signed out · sign in again', idle: 'Online saving'
 };
 let chip = null, menu = null, errMsg = '';
 function setStatus(s, msg) {
@@ -253,10 +253,11 @@ function fillMenu() {
     menu.appendChild(el('p', { class: 'cbs-small', text: 'You were signed out. Your work is still saved on this computer. Sign in to keep saving it online.', style: 'margin:0' }));
     menu.appendChild(el('button', { class: 'cbs-btn cbs-pri', type: 'button', text: 'Sign in', onclick: () => { LS.del('mode'); location.reload(); } }));
   } else {
-    menu.appendChild(el('p', { class: 'cbs-small', text: 'Your notebooks are saved on this computer only. Sign in to keep them in your account and open them on any device.', style: 'margin:0' }));
+    menu.appendChild(el('p', { class: 'cbs-small', text: 'You are using the board as a guest. Your notebooks are saved on this computer only. With a free account they are saved online, you can open them on any device, and you get the ready-made lessons.', style: 'margin:0' }));
     const left = localDaysLeft();
-    menu.appendChild(el('p', { class: 'cbs-small', text: left <= 1 ? 'Without an account, the board stops working after today.' : 'Without an account, the board keeps working for ' + left + ' more days.', style: 'margin:0;color:#ffd27a' }));
-    menu.appendChild(el('button', { class: 'cbs-btn cbs-pri', type: 'button', text: 'Sign in or create an account', onclick: () => { LS.del('mode'); location.reload(); } }));
+    menu.appendChild(el('p', { class: 'cbs-small', text: left <= 1 ? 'Guest use ends after today.' : left + ' days of guest use left.', style: 'margin:0;color:#ffd27a' }));
+    menu.appendChild(el('button', { class: 'cbs-btn cbs-pri', type: 'button', text: 'Create a free account', onclick: () => CBSync.toAccount('up') }));
+    menu.appendChild(el('button', { class: 'cbs-btn', type: 'button', text: 'Sign in', onclick: () => CBSync.toAccount('in') }));
   }
   if (ON) menu.appendChild(fbButton());
 }
@@ -356,18 +357,40 @@ function choose(title, text, options) {
 function signInScreen(opts) {
   addCss();
   opts = opts || {};
-  const noLocal = true; // the board needs an account: there is no "use without signing in" any more
+  // Guests may try the board without an account for 7 days (work stays on this computer only).
+  const noLocal = !!opts.locked || localExpired();
   return new Promise(resolve => {
-    let mode = 'in';
+    const asked = LS.get('openForm', ''); LS.del('openForm'); // a guest pressed "Sign in or create a free account"
+    let mode = noLocal ? 'in' : asked === 'up' || asked === 'in' ? asked : 'welcome';
+    const asGuest = () => { if (!LS.get('localSince', 0)) LS.set('localSince', clockNow()); LS.set('mode', 'local'); ov.remove(); resolve('local'); };
     const ov = el('div', { class: 'cbs-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Sign in' });
     const card = el('form', { class: 'cbs-card', novalidate: '' });
     ov.appendChild(card); document.body.appendChild(ov);
     function render(msg, kind) {
       card.textContent = '';
+      const langBtn = () => { if (window.CBLang) card.appendChild(el('button', { class: 'cbs-link', type: 'button', 'data-i18n-skip': '', style: 'align-self:center', text: CBLang.lang === 'ar' ? 'English' : 'العربية', onclick: () => CBLang.toggle() })); };
+      if (mode === 'welcome') { // the first screen: try it now, or use an account
+        const left = localDaysLeft(), started = !!LS.get('localSince', 0);
+        card.appendChild(el('h1', { text: 'Welcome to ' + APP }));
+        card.appendChild(el('p', { text: 'Start using the board straight away, or make a free account to save your work.' }));
+        card.appendChild(el('button', { class: 'cbs-btn cbs-pri', type: 'button', text: 'Continue as a guest', onclick: asGuest }));
+        card.appendChild(el('p', { class: 'cbs-small', style: 'margin:-4px 0 4px', text: started
+          ? (left <= 1 ? 'No account needed. Guest use ends after today.' : 'No account needed. ' + left + ' days of guest use left on this computer.')
+          : 'No account needed. Your work stays on this computer for 7 days.' }));
+        card.appendChild(el('hr', { style: 'border:0;border-top:1px solid rgba(255,255,255,.12);width:100%;margin:2px 0' }));
+        card.appendChild(el('p', { class: 'cbs-small', style: 'margin:0', text: 'With a free account your work is saved online, you can open it on any device, and you get the ready-made lessons.' }));
+        const row = el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' });
+        row.appendChild(el('button', { class: 'cbs-btn', type: 'button', style: 'flex:1', text: 'Sign in', onclick: () => { mode = 'in'; render(); } }));
+        row.appendChild(el('button', { class: 'cbs-btn', type: 'button', style: 'flex:1', text: 'Create a free account', onclick: () => { mode = 'up'; render(); } }));
+        card.appendChild(row);
+        langBtn();
+        setTimeout(() => { const b = card.querySelector('.cbs-pri'); if (b) b.focus(); }, 30);
+        return;
+      }
       card.appendChild(el('h1', { text: mode === 'up' ? 'Create your teacher account' : mode === 'reset' ? 'Reset your password' : 'Sign in to ' + APP }));
-      if (opts.locked && mode === 'in') card.appendChild(el('div', { class: 'cbs-msg ' + (opts.locked === 'local' ? 'info' : 'err'), role: 'alert', text: opts.locked === 'local'
-        ? 'The board now needs an account. Please sign in or create a free account. Your notebooks are still saved on this computer and will go into your account.'
-        : 'This copy has not been checked with your account for more than 7 days, so it is paused. Connect to the internet and sign in to keep using it. Your notebooks are still saved on this computer.' }));
+      if (opts.locked && mode === 'in') card.appendChild(el('div', { class: 'cbs-msg err', role: 'alert', text: opts.locked === 'local'
+        ? 'The 7 days of using the board as a guest are over. Please sign in or create a free account to keep using it. Your notebooks are still saved on this computer and will go into your account.'
+        :'This copy has not been checked with your account for more than 7 days, so it is paused. Connect to the internet and sign in to keep using it. Your notebooks are still saved on this computer.' }));
       card.appendChild(el('p', { text: mode === 'reset' ? 'We will email you a link to choose a new password.' : 'Your notebooks save on this device and in your account, so you can teach offline and open your work anywhere.' }));
       if (!online()) card.appendChild(el('div', { class: 'cbs-msg info', text: noLocal ? 'You are offline. Connect to the internet to sign in.' : 'You are offline. Signing in needs the internet the first time on each device. You can still use the board on this computer only.' }));
       if (msg) card.appendChild(el('div', { class: 'cbs-msg ' + (kind || 'err'), role: kind === 'ok' ? 'status' : 'alert', text: msg }));
@@ -382,9 +405,9 @@ function signInScreen(opts) {
       } else links.appendChild(el('button', { class: 'cbs-link', type: 'button', text: 'Back to sign in', onclick: () => { mode = 'in'; render(); } }));
       card.appendChild(links);
       card.appendChild(el('hr', { style: 'border:0;border-top:1px solid rgba(255,255,255,.12);width:100%;margin:2px 0' }));
-      if (!noLocal) card.appendChild(el('button', { class: 'cbs-btn', type: 'button', text: LS.get('localSince', 0) ? 'Use on this computer only (' + localDaysLeft() + (localDaysLeft() === 1 ? ' day' : ' days') + ' left)' : 'Use on this computer only (no account, for 7 days)', onclick: () => { if (!LS.get('localSince', 0)) LS.set('localSince', clockNow()); LS.set('mode', 'local'); ov.remove(); resolve('local'); } }));
+      if (!noLocal) card.appendChild(el('button', { class: 'cbs-btn', type: 'button', text: 'Continue as a guest instead', onclick: asGuest }));
       if (noLocal && !online()) card.appendChild(el('button', { class: 'cbs-btn', type: 'button', text: 'Try again', onclick: () => location.reload() }));
-      if (window.CBLang) card.appendChild(el('button', { class: 'cbs-link', type: 'button', 'data-i18n-skip': '', style: 'align-self:center', text: CBLang.lang === 'ar' ? 'English' : 'العربية', onclick: () => CBLang.toggle() }));
+      langBtn();
       const first = card.querySelector('input'); if (first) setTimeout(() => (first.value ? (card.querySelector('input[name=pw]') || first) : first).focus(), 30);
     }
     card.addEventListener('submit', async e => {
@@ -471,6 +494,8 @@ window.CBSync = {
   enabled: ON,
   share: Share,
   lessons,
+  /* A guest wants an account: show the sign-in screen (their work on this computer goes into the account). */
+  toAccount(form) { LS.set('openForm', form === 'in' ? 'in' : 'up'); LS.del('mode'); location.reload(); },
   signedIn: () => !!(ON && session && LS.get('mode', '') === 'account'),
   /* A student opening a shared link: no sign-in screen, no syncing. */
   viewer() { registerSW(); if (ON) addCss(); },
@@ -489,7 +514,10 @@ window.CBSync = {
     if (mode === 'account') {
       if (!LS.get('okAt', 0)) LS.set('okAt', now); // copies from before this check start their 7 days today
       if (now - LS.get('okAt', now) > GRACE) mode = await signInScreen({ locked: 'account' });
-    } else if (mode === 'local') mode = await signInScreen({ locked: 'local' }); // used without an account before: sign in now
+    } else if (mode === 'local') { // a guest: 7 days, then an account is needed
+      if (!LS.get('localSince', 0)) LS.set('localSince', now);
+      if (localExpired()) mode = await signInScreen({ locked: 'local' });
+    }
     if (!mode) mode = await signInScreen();
     makeChip();
     if (mode !== 'account') { setStatus('local'); return null; }

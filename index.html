@@ -4795,7 +4795,7 @@ async function sendShare(sec, firstTime) {
 function openShare() {
   closePops();
   if (!window.CBSync || !CBSync.enabled) { hint('Sharing needs online saving.', 3000, true); return; }
-  if (!CBSync.signedIn()) { hint('To share a board, sign in to your account first, with the button at the bottom right.', 6000, true); return; }
+  if (!CBSync.signedIn()) { hint('To share a board, sign in or create a free account first, with the button at the bottom right.', 6000, true); return; }
   const sec = NB().sections[NB().cs]; if (!sec) return;
   $('shName').textContent = sec.name; $('shareM').classList.add('open');
   const has = !!(sec.share && sec.share.id);
@@ -11392,7 +11392,7 @@ function lesRender() {
     p.querySelector('.ltabs').innerHTML = '';
     p.querySelector('.lbody').innerHTML = `<div class="lempty">${lesState === 'wait' ? 'Loading the lessons from your account…'
       : lesState === 'none' ? 'The lessons download from your account. Connect to the internet once, and after that they work offline too.'
-      : lesState === 'off' ? 'Sign in to your account to use the ready-made lessons.'
+      : lesState === 'off' ? 'The ready-made lessons come with a free account. Your guest work on this computer moves into the account.<br><br><button data-acct="up" style="border:0;border-radius:20px;padding:10px 18px;background:#f2a93b;color:#1b222c;font:700 14px \'Inter Tight\',system-ui;cursor:pointer">Create a free account</button> <button data-acct="in" style="border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:9px 18px;background:transparent;color:#eef2f6;font:700 14px \'Inter Tight\',system-ui;cursor:pointer">Sign in</button>'
       : 'The lessons could not be loaded. Check the internet connection and open the board again.' + (lesErr ? ' (' + lesEsc(lesErr) + ')' : '')}</div>`;
     return; }
   const n = lesStages(), q = (p.querySelector('.lsr input').value || '').trim().toLowerCase();
@@ -11421,6 +11421,7 @@ function lesInit() {
   p.addEventListener('click', e => { if (e.target === p || e.target.closest('.lx')) { lesCloseWin(); return; }
     const t = e.target.closest('[data-tab]'); if (t && !t.disabled) { lesSet('lesTab', +t.dataset.tab); p.querySelector('.lsr input').value = ''; lesRender(); p.querySelector('.lbody').scrollTop = 0; return; }
     const mk = e.target.closest('[data-mock]'); if (mk) { makeMock(+mk.dataset.mock); return; }
+    const ac = e.target.closest('[data-acct]'); if (ac) { if (window.CBSync && CBSync.toAccount) CBSync.toAccount(ac.dataset.acct); return; }
     const c = e.target.closest('[data-les]'); if (c) { const code = c.dataset.les; lesSet('lesRecent', [code, ...lesGet('lesRecent', []).filter(x => x !== code)].slice(0, 6)); lesSet('lesTab', LESSONS[code].stage); lesCloseWin(); openLesson(code); } });
   const inp = p.querySelector('.lsr input'); inp.addEventListener('input', lesRender); inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { if (inp.value) { inp.value = ''; lesRender(); } else lesCloseWin(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden) lesCloseWin(); });
