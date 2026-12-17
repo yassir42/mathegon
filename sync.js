@@ -58,7 +58,14 @@ async function json(res) { try { return await res.json(); } catch (e) { return n
 function keep(j) {
   session = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, user: { id: j.user.id, email: j.user.email } };
   LS.set('session', session);
+  LS.set('okAt', clockNow()); // the account was just confirmed online
 }
+/* A copy keeps working for 7 days after the account was last confirmed online (or 7 days without an account).
+   seenAt remembers the latest time this device has seen, so turning the clock back does not add days. */
+const GRACE = 7 * 864e5;
+function clockNow() { const n = Date.now(), s = LS.get('seenAt', 0); if (n > s) LS.set('seenAt', n); return Math.max(n, s); }
+const localExpired = () => { const s = LS.get('localSince', 0); return !!s && clockNow() - s > GRACE; };
+const localDaysLeft = () => { const s = LS.get('localSince', 0); return s ? Math.max(0, Math.ceil((s + GRACE - clockNow()) / 864e5)) : 7; };
 async function token() {
   if (!session) return null;
   if (session.exp - 60000 < Date.now() && online()) await refresh();
@@ -247,6 +254,8 @@ function fillMenu() {
     menu.appendChild(el('button', { class: 'cbs-btn cbs-pri', type: 'button', text: 'Sign in', onclick: () => { LS.del('mode'); location.reload(); } }));
   } else {
     menu.appendChild(el('p', { class: 'cbs-small', text: 'Your notebooks are saved on this computer only. Sign in to keep them in your account and open them on any device.', style: 'margin:0' }));
+    const left = localDaysLeft();
+    menu.appendChild(el('p', { class: 'cbs-small', text: left <= 1 ? 'Without an account, the board stops working after today.' : 'Without an account, the board keeps working for ' + left + ' more days.', style: 'margin:0;color:#ffd27a' }));
     menu.appendChild(el('button', { class: 'cbs-btn cbs-pri', type: 'button', text: 'Sign in or create an account', onclick: () => { LS.del('mode'); location.reload(); } }));
   }
   if (ON) menu.appendChild(fbButton());
@@ -344,8 +353,10 @@ function choose(title, text, options) {
     const b = row.querySelector('button'); if (b) b.focus();
   });
 }
-function signInScreen() {
+function signInScreen(opts) {
   addCss();
+  opts = opts || {};
+  const noLocal = true; // the board needs an account: there is no "use without signing in" any more
   return new Promise(resolve => {
     let mode = 'in';
     const ov = el('div', { class: 'cbs-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Sign in' });
@@ -354,8 +365,11 @@ function signInScreen() {
     function render(msg, kind) {
       card.textContent = '';
       card.appendChild(el('h1', { text: mode === 'up' ? 'Create your teacher account' : mode === 'reset' ? 'Reset your password' : 'Sign in to ' + APP }));
+      if (opts.locked && mode === 'in') card.appendChild(el('div', { class: 'cbs-msg ' + (opts.locked === 'local' ? 'info' : 'err'), role: 'alert', text: opts.locked === 'local'
+        ? 'The board now needs an account. Please sign in or create a free account. Your notebooks are still saved on this computer and will go into your account.'
+        : 'This copy has not been checked with your account for more than 7 days, so it is paused. Connect to the internet and sign in to keep using it. Your notebooks are still saved on this computer.' }));
       card.appendChild(el('p', { text: mode === 'reset' ? 'We will email you a link to choose a new password.' : 'Your notebooks save on this device and in your account, so you can teach offline and open your work anywhere.' }));
-      if (!online()) card.appendChild(el('div', { class: 'cbs-msg info', text: 'You are offline. Signing in needs the internet the first time on each device. You can still use the board on this computer only.' }));
+      if (!online()) card.appendChild(el('div', { class: 'cbs-msg info', text: noLocal ? 'You are offline. Connect to the internet to sign in.' : 'You are offline. Signing in needs the internet the first time on each device. You can still use the board on this computer only.' }));
       if (msg) card.appendChild(el('div', { class: 'cbs-msg ' + (kind || 'err'), role: kind === 'ok' ? 'status' : 'alert', text: msg }));
       if (mode === 'up') card.appendChild(el('label', {}, [document.createTextNode('Your name'), el('input', { name: 'name', autocomplete: 'name', required: '' })]));
       card.appendChild(el('label', {}, [document.createTextNode('Email'), el('input', { name: 'email', type: 'email', autocomplete: 'email', required: '', value: LS.get('lastEmail', '') })]));
@@ -368,7 +382,8 @@ function signInScreen() {
       } else links.appendChild(el('button', { class: 'cbs-link', type: 'button', text: 'Back to sign in', onclick: () => { mode = 'in'; render(); } }));
       card.appendChild(links);
       card.appendChild(el('hr', { style: 'border:0;border-top:1px solid rgba(255,255,255,.12);width:100%;margin:2px 0' }));
-      card.appendChild(el('button', { class: 'cbs-btn', type: 'button', text: 'Use on this computer only (no account)', onclick: () => { LS.set('mode', 'local'); ov.remove(); resolve('local'); } }));
+      if (!noLocal) card.appendChild(el('button', { class: 'cbs-btn', type: 'button', text: LS.get('localSince', 0) ? 'Use on this computer only (' + localDaysLeft() + (localDaysLeft() === 1 ? ' day' : ' days') + ' left)' : 'Use on this computer only (no account, for 7 days)', onclick: () => { if (!LS.get('localSince', 0)) LS.set('localSince', clockNow()); LS.set('mode', 'local'); ov.remove(); resolve('local'); } }));
+      if (noLocal && !online()) card.appendChild(el('button', { class: 'cbs-btn', type: 'button', text: 'Try again', onclick: () => location.reload() }));
       if (window.CBLang) card.appendChild(el('button', { class: 'cbs-link', type: 'button', 'data-i18n-skip': '', style: 'align-self:center', text: CBLang.lang === 'ar' ? 'English' : 'العربية', onclick: () => CBLang.toggle() }));
       const first = card.querySelector('input'); if (first) setTimeout(() => (first.value ? (card.querySelector('input[name=pw]') || first) : first).focus(), 30);
     }
@@ -435,7 +450,14 @@ window.CBSync = {
     if (!ON) return null;
     addCss();
     let mode = LS.get('mode', '');
+    // online: confirm the account now (this also restarts the 7 days)
+    if (mode === 'account' && session && online()) { try { await timeout(refresh(true), 6000); } catch (e) { /* slow network: decide on what we know */ } }
     if (mode === 'account' && !session) mode = '';
+    const now = clockNow();
+    if (mode === 'account') {
+      if (!LS.get('okAt', 0)) LS.set('okAt', now); // copies from before this check start their 7 days today
+      if (now - LS.get('okAt', now) > GRACE) mode = await signInScreen({ locked: 'account' });
+    } else if (mode === 'local') mode = await signInScreen({ locked: 'local' }); // used without an account before: sign in now
     if (!mode) mode = await signInScreen();
     makeChip();
     if (mode !== 'account') { setStatus('local'); return null; }
