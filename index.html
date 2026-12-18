@@ -5883,7 +5883,8 @@ W.cthm = {
     }
     T(c, note, 250, 440, { size: 14, w: 700, color: ink });
   },
-  controls: o => { const t = o.q.type, L = [{ k: 'type', l: 'Theorem', t: 'sel', o: [['centre', 'Angle at the centre'], ['segment', 'Angles in the same segment'], ['semi', 'Angle in a semicircle'], ['cyclic', 'Cyclic quadrilateral'], ['tangent', 'Tangent and radius'], ['two', 'Two tangents from a point'], ['alt', 'Alternate segment theorem']] }];
+  controls: o => { const t = o.q.type, L = [{ k: 'type', l: 'Theorem', t: 'sel', o: [['centre', 'Angle at the centre'], ['segment', 'Angles in the same segment'], ['semi', 'Angle in a semicircle'], ['cyclic', 'Cyclic quadrilateral'], ['tangent', 'Tangent and radius'], ['two', 'Two tangents from a point'], ['alt', 'Alternate segment theorem']] },
+      { t: 'custom', render: (row, ob) => { row.className = 'btns'; const b = document.createElement('button'); b.className = 'pf-open'; b.textContent = '▶ Show the proof step by step'; b.title = 'Opens a large box where the proof of this theorem unfolds step by step. You can replay it.'; b.onclick = () => LIB.showProof(ob.q.type); row.appendChild(b); } }];
     const names = { centre: ['A', 'B', 'C'], segment: ['A', 'B', 'C', 'D'], semi: ['A (diameter AB)', null, 'C'], cyclic: ['A', 'B', 'C', 'D'], tangent: ['P'], two: ['T (direction)'], alt: ['A (tangent point)', 'B', 'C'] }[t] || [];
     names.forEach((n, i) => { if (n) L.push({ k: 'p' + (i + 1), l: 'Move point ' + n, t: 'range', min: 0, max: 360, step: 1 }); });
     if (t === 'two') L.push({ k: 'd', l: 'Distance of T from the centre (radii)', t: 'range', min: 1.2, max: 2.6, step: 0.05 }); return L; }
@@ -6508,6 +6509,152 @@ const CTP = { centre: ['p1', 'p2', 'p3'], segment: ['p1', 'p2', 'p3', 'p4'], sem
 W.cthm.handles = o => { const q = o.q, P = d => [250 + 150 * Math.cos(rad(d)), 210 - 150 * Math.sin(rad(d))]; return (CTP[q.type] || []).map(k => k === 'semi' ? P(num(q.p1, 210) + 180) : k === 'T' ? [250 + clamp(num(q.d, 1.9), 1.15, 2.6) * 150 * Math.cos(rad(num(q.p1, 210))), 210 - clamp(num(q.d, 1.9), 1.15, 2.6) * 150 * Math.sin(rad(num(q.p1, 210)))] : P(num(q[k], 0))); };
 W.cthm.grab = (o, x, y) => { const q = o.q, H = W.cthm.handles(o), i = H.findIndex(p => near(x, y, p)); if (i < 0) return null; const k = (CTP[q.type] || [])[i];
   return { move: (px, py) => { const a = Math.round(mathAng(250, 210, px, py)); if (k === 'semi') q.p1 = (a + 180) % 360; else if (k === 'T') { q.p1 = a; q.d = clamp(Math.round(Math.hypot(px - 250, py - 210) / 150 * 100) / 100, 1.2, 2.6); } else q[k] = a; } }; };
+
+/* ---- circle theorems: the proof of each one, shown step by step in its own large box for the class to watch and replay ---- */
+const PF = { red: '#eb5757', blue: '#2f80ed', green: '#27ae60', orange: '#f2994a', purple: '#9b51e0', mute: '#8a96a3', fr: 'rgba(235,87,87,.15)', fb: 'rgba(47,128,237,.15)', fo: 'rgba(242,153,74,.18)' };
+const pS = (p, q, col, w, dash) => ({ k: 's', p, q, col, w, dash });            // a line that grows from p to q
+const pM = (V, A, B, r, lab, col) => ({ k: 'm', V, A, B, r, lab, col });         // the angle AVB
+const pA = (V, a1, a2, r, lab, col) => ({ k: 'a', V, a1, a2, r, lab, col });     // an angle from direction a1 to a2 (can be reflex)
+const pF = (pts, col) => ({ k: 'f', pts, col });                                 // a shaded triangle
+const pP = (p, lab) => ({ k: 'p', p, lab });                                     // a new point with its letter
+const pfCircle = (cx, cy, r) => { const O = [cx, cy], P = d => [cx + r * Math.cos(rad(d)), cy - r * Math.sin(rad(d))]; return { O, P, cx, cy, r }; };
+const CTPF = {
+  centre() { const g = pfCircle(280, 225, 170), { O, P } = g, A = P(210), B = P(330), C = P(90), D = P(270);
+    return { g, title: 'The angle at the centre is twice the angle at the circumference', pts: [[A, 'A'], [B, 'B'], [C, 'C']], base: [pS(C, A), pS(C, B), pS(O, A), pS(O, B)], steps: [
+      ['Prove that ∠AOB = 2 × ∠ACB.', []],
+      ['Draw the diameter from C, through the centre O, to D.', [pS(C, D, PF.purple, 2, [8, 6]), pP(D, 'D')]],
+      ['OA = OC (both are radii), so triangle AOC is isosceles. Its base angles are equal: ∠OCA = ∠OAC = x.', [pF([A, O, C], PF.fr), pM(C, O, A, 58, 'x', PF.red), pM(A, O, C, 46, 'x', PF.red)]],
+      ['The exterior angle of a triangle equals the two opposite angles added: ∠AOD = x + x = 2x.', [pM(O, A, D, 36, '2x', PF.red)]],
+      ['In the same way OB = OC, so ∠OCB = ∠OBC = y, and ∠BOD = 2y.', [pF([B, O, C], PF.fb), pM(C, O, B, 58, 'y', PF.blue), pM(B, O, C, 46, 'y', PF.blue), pM(O, D, B, 36, '2y', PF.blue)]],
+      [`So ∠AOB = 2x + 2y = 2(x + y) = 2 × ∠ACB. ∎   (Check: ∠ACB = ${fmt(angleAt(C, A, B), 0)}°, ∠AOB = ${fmt(angleAt(O, A, B), 0)}°.)`, [pM(O, A, B, 70, '', PF.green), pM(C, A, B, 84, '', PF.green)]]] }; },
+  segment() { const g = pfCircle(280, 225, 170), { O, P } = g, A = P(200), B = P(340), C = P(115), D = P(60);
+    return { g, title: 'Angles in the same segment are equal', pts: [[A, 'A'], [B, 'B'], [C, 'C'], [D, 'D']], base: [pS(A, B, PF.mute, 1.6), pS(C, A), pS(C, B), pS(D, A), pS(D, B)], steps: [
+      ['Prove that ∠ACB = ∠ADB, where C and D are on the same side of the chord AB.', []],
+      ['Join A and B to the centre O.', [pS(O, A, PF.purple), pS(O, B, PF.purple)]],
+      ['Call ∠ACB = x. The angle at the centre is twice the angle at the circumference, so ∠AOB = 2x.', [pM(C, A, B, 52, 'x', PF.red), pM(O, A, B, 26, '2x', PF.red)]],
+      ['Call ∠ADB = y. The same chord AB gives ∠AOB = 2y as well.', [pM(D, A, B, 52, 'y', PF.blue), pM(O, A, B, 40, '2y', PF.blue)]],
+      [`So 2x = 2y, which means x = y: ∠ACB = ∠ADB. ∎   (Check: ∠ACB = ${fmt(angleAt(C, A, B), 0)}°, ∠ADB = ${fmt(angleAt(D, A, B), 0)}°.)`, [pM(C, A, B, 32, '', PF.green), pM(D, A, B, 32, '', PF.green)]]] }; },
+  semi() { const g = pfCircle(280, 230, 175), { O, P } = g, A = P(180), B = P(0), C = P(118);
+    return { g, oLab: [0, 22], title: 'The angle in a semicircle is 90°', pts: [[A, 'A'], [B, 'B'], [C, 'C']], base: [pS(A, B), pS(C, A), pS(C, B)], steps: [
+      ['Prove that ∠ACB = 90° when AB is a diameter.', []],
+      ['Join C to the centre O. OA, OB and OC are all radii, so they are equal.', [pS(O, C, PF.purple)]],
+      ['OA = OC, so triangle AOC is isosceles: ∠OAC = ∠OCA = x.', [pF([A, O, C], PF.fr), pM(A, B, C, 56, 'x', PF.red), pM(C, A, O, 52, 'x', PF.red)]],
+      ['OB = OC, so triangle BOC is isosceles: ∠OBC = ∠OCB = y.', [pF([B, O, C], PF.fb), pM(B, A, C, 56, 'y', PF.blue), pM(C, O, B, 52, 'y', PF.blue)]],
+      ['The angles of triangle ABC add up to 180°: x + y + (x + y) = 180°, so 2(x + y) = 180°.', []],
+      ['Divide by 2: ∠ACB = x + y = 90°. ∎', [pM(C, A, B, 24, '', PF.green)]],
+      ['Another way: the angle at the centre, ∠AOB, is a straight line, 180°. The angle at the circumference is half of it: 180° ÷ 2 = 90°.', [pA(O, 0, 180, 30, '180°', PF.orange)]]] }; },
+  cyclic() { const g = pfCircle(280, 225, 170), { O, P } = g, A = P(210), B = P(320), C = P(30), D = P(90);
+    return { g, oLab: [12, 20], title: 'Opposite angles of a cyclic quadrilateral add up to 180°', pts: [[A, 'A'], [B, 'B'], [C, 'C'], [D, 'D']], base: [pS(A, B), pS(B, C), pS(C, D), pS(D, A)], steps: [
+      ['Prove that ∠BAD + ∠BCD = 180° (opposite angles of the cyclic quadrilateral ABCD).', []],
+      ['Join B and D to the centre O.', [pS(O, B, PF.purple), pS(O, D, PF.purple)]],
+      ['Call ∠BAD = x. It stands on the arc BCD, so the angle at the centre on that arc is 2x.', [pM(A, B, D, 46, 'x', PF.red), pA(O, 320, 90, 34, '2x', PF.red)]],
+      ['Call ∠BCD = y. It stands on the other arc, BAD, so the angle at the centre on that side (the reflex angle) is 2y.', [pM(C, B, D, 46, 'y', PF.blue), pA(O, 90, 320, 50, '2y', PF.blue)]],
+      ['The two angles at O make a full turn: 2x + 2y = 360°.', []],
+      [`Divide by 2: x + y = 180°, so ∠BAD + ∠BCD = 180°. In the same way ∠ABC + ∠ADC = 180°. ∎   (Check: ${fmt(angleAt(A, B, D), 0)}° + ${fmt(angleAt(C, B, D), 0)}° = 180°.)`, []]] }; },
+  tangent() { const g = pfCircle(280, 190, 150), { O, P } = g, Pp = P(270), y = Pp[1], Tt = [515, y], Q = [440, y], Q2 = [110, y];
+    return { g, title: 'A tangent is perpendicular to the radius at the point of contact', pts: [[Pp, 'P'], [Tt, 'T']], base: [pS([30, y], Tt, PF.blue, 2.4), pS(O, Pp)], steps: [
+      ['Prove that the tangent at P is perpendicular to the radius OP.', []],
+      ['A tangent touches the circle at one point only, P. Every other point of the tangent is outside the circle.', []],
+      ['Take any other point Q on the tangent. Q is outside the circle, so OQ is longer than the radius OP.', [pP(Q, 'Q'), pS(O, Q, PF.red, 2, [8, 6])]],
+      ['This is true for every other point on the tangent, so OP is the shortest distance from O to the tangent.', [pP(Q2, 'Q'), pS(O, Q2, PF.red, 2, [8, 6])]],
+      ['The shortest distance from a point to a line is the perpendicular one. So OP is perpendicular to the tangent: ∠OPT = 90°. ∎', [pS(O, Pp, PF.green, 4), pM(Pp, O, Tt, 24, '', PF.green)]]] }; },
+  two() { const g = pfCircle(190, 230, 135), { O, P } = g, dd = 2.25 * 135, al = deg(Math.acos(1 / 2.25)), Tt = [190 + dd, 230], A = P(al), B = P(-al);
+    return { g, title: 'Tangents from the same point are equal', pts: [[A, 'A'], [B, 'B'], [Tt, 'T']], base: [pS(Tt, A, PF.blue, 2.4), pS(Tt, B, PF.blue, 2.4)], steps: [
+      ['Prove that the two tangents from the point T are equal: TA = TB.', []],
+      ['Join O to A, O to B and O to T.', [pS(O, A), pS(O, B), pS(O, Tt, PF.mute)]],
+      ['A tangent is perpendicular to the radius, so ∠OAT = ∠OBT = 90°.', [pM(A, O, Tt, 22, '', PF.green), pM(B, O, Tt, 22, '', PF.green)]],
+      ['OA = OB because both are radii, and OT is a side of both triangles.', [pS(O, A, PF.red, 4), pS(O, B, PF.red, 4), pS(O, Tt, PF.purple, 4)]],
+      ['So triangles OAT and OBT are congruent (RHS: right angle, hypotenuse, side).', [pF([O, A, Tt], PF.fb), pF([O, B, Tt], PF.fo)]],
+      ['So their matching sides are equal: TA = TB. ∎', [pS(Tt, A, PF.green, 5), pS(Tt, B, PF.green, 5)]]] }; },
+  alt() { const g = pfCircle(280, 210, 165), { O, P } = g, A = P(270), B = P(25), C = P(145), D = P(90), y = A[1], Tt = [515, y];
+    return { g, title: 'The alternate segment theorem', pts: [[A, 'A'], [B, 'B'], [C, 'C'], [Tt, 'T']], base: [pS([20, y], Tt, PF.blue, 2.4), pS(A, B), pS(C, A), pS(C, B)], steps: [
+      ['Prove that the angle between the tangent and the chord, ∠BAT, equals the angle in the alternate segment, ∠ACB.', [pM(A, Tt, B, 62, '', PF.orange), pM(C, A, B, 46, '', PF.orange)]],
+      ['Draw the diameter from A, through the centre O, to D. Join D to B.', [pS(A, D, PF.purple, 2, [8, 6]), pS(D, B, PF.purple), pP(D, 'D')]],
+      ['A tangent is perpendicular to the radius: ∠DAT = 90°.', [pM(A, D, Tt, 24, '', PF.green)]],
+      ['AD is a diameter, so ∠ABD = 90° (the angle in a semicircle).', [pM(B, A, D, 22, '', PF.green)]],
+      ['Call ∠BAT = x. Then ∠DAB = 90° − x.', [pM(A, Tt, B, 62, 'x', PF.red), pM(A, B, D, 92, '90° − x', PF.blue)]],
+      ['The angles of triangle ABD add up to 180°: ∠ADB = 180° − 90° − (90° − x) = x.', [pM(D, A, B, 48, 'x', PF.red)]],
+      [`∠ACB and ∠ADB are angles in the same segment, so ∠ACB = ∠ADB = x. So ∠BAT = ∠ACB. ∎   (Check: both are ${fmt(angleAt(C, A, B), 0)}°.)`, [pM(C, A, B, 46, 'x', PF.red)]]] }; }
+};
+const PFW = 560, PFH = 470;
+function pfDraw(c, pf, cur, e) {
+  const { O, cx, cy, r } = pf.g, ink = '#1e2731';
+  c.fillStyle = '#fff'; c.fillRect(0, 0, PFW, PFH);
+  c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.strokeStyle = ink; c.lineWidth = 2.4; c.stroke();
+  const one = (it, k) => { c.save(); c.globalAlpha = it.k === 's' ? 1 : k;
+    if (it.k === 's') { const q = [it.p[0] + (it.q[0] - it.p[0]) * k, it.p[1] + (it.q[1] - it.p[1]) * k]; if (k > 0) line(c, it.p[0], it.p[1], q[0], q[1], it.col || ink, it.w || 2.2, it.dash); }
+    else if (it.k === 'm') markAngle(c, it.V, it.A, it.B, it.r, it.lab, it.col, { w: 2.6, size: 18, fill: it.col + '22' });
+    else if (it.k === 'a') angArc(c, it.V[0], it.V[1], it.a1, it.a2, it.r, it.lab, it.col, { w: 2.6, size: 18, fill: it.col + '22' });
+    else if (it.k === 'f') poly(c, it.pts, it.col, null);
+    c.restore(); };
+  const all = [[pf.base, 1]]; pf.steps.forEach((s, i) => { if (i < cur) all.push([s[1], 1]); else if (i === cur) all.push([s[1], e]); });
+  all.forEach(([L, k]) => L.filter(it => it.k === 'f').forEach(it => one(it, k)));
+  all.forEach(([L, k]) => L.filter(it => it.k === 's').forEach(it => one(it, k)));
+  all.forEach(([L, k]) => L.filter(it => it.k === 'm' || it.k === 'a').forEach(it => one(it, k)));
+  const lab = (p, s, k) => { c.save(); c.globalAlpha = k; const v = [p[0] - cx, p[1] - cy], l = Math.hypot(...v) || 1; disc(c, p[0], p[1], 4.5, ink); T(c, s, p[0] + v[0] / l * 22, p[1] + v[1] / l * 22, { size: 20, w: 700, color: ink }); c.restore(); };
+  const oo = pf.oLab || [-17, -15]; disc(c, O[0], O[1], 4, ink); T(c, 'O', O[0] + oo[0], O[1] + oo[1], { size: 18, w: 700, color: ink });
+  pf.pts.forEach(([p, s]) => lab(p, s, 1));
+  all.forEach(([L, k]) => L.filter(it => it.k === 'p').forEach(it => lab(it.p, it.lab, k)));
+}
+const PF_CSS = `#cthPf{position:fixed;inset:0;z-index:9000;background:rgba(15,22,30,.6);display:flex;align-items:center;justify-content:center;padding:2vh 2vw}
+#cthPf .pf-card{background:#fff;color:#1e2731;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:min(1180px,96vw);height:min(720px,94vh);display:flex;flex-direction:column;overflow:hidden;font-family:"Inter Tight","Segoe UI",system-ui,sans-serif}
+#cthPf .pf-h{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #e3e8ee}
+#cthPf .pf-h b{flex:1;font-size:21px}
+#cthPf .pf-x{border:0;background:#eef2f6;border-radius:10px;width:40px;height:40px;font-size:24px;cursor:pointer;color:#1e2731}
+#cthPf .pf-m{flex:1;display:flex;min-height:0}
+#cthPf .pf-fig{flex:1.25;display:flex;align-items:center;justify-content:center;min-width:0;padding:10px}
+#cthPf .pf-fig canvas{display:block}
+#cthPf .pf-steps{flex:1;overflow-y:auto;padding:16px 20px;border-left:1px solid #e3e8ee;background:#f7f9fb}
+#cthPf .pf-s{font-size:19px;line-height:1.5;padding:10px 14px;border-radius:10px;margin:0 0 8px;color:#5b6b7c}
+#cthPf .pf-s.on{background:#fff;color:#1e2731;box-shadow:0 0 0 2px #2f80ed;font-weight:600}
+#cthPf .pf-s.goal{color:#1e2731;font-weight:700;background:#fff4e6}
+#cthPf .pf-s small{display:block;font-size:13px;font-weight:700;color:#2f80ed;text-transform:uppercase;letter-spacing:.04em}
+#cthPf .pf-f{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border-top:1px solid #e3e8ee;flex-wrap:wrap}
+#cthPf .pf-f button{font:600 17px "Inter Tight","Segoe UI",system-ui,sans-serif;padding:10px 18px;border-radius:10px;border:1px solid #c9d3de;background:#fff;color:#1e2731;cursor:pointer}
+#cthPf .pf-f button:disabled{opacity:.4;cursor:default}
+#cthPf .pf-f .pf-main{background:#2f80ed;border-color:#2f80ed;color:#fff;min-width:130px}
+#cthPf .pf-n{font-size:15px;color:#5b6b7c;min-width:90px;text-align:center}
+@media (max-width:760px){#cthPf .pf-m{flex-direction:column}#cthPf .pf-steps{border-left:0;border-top:1px solid #e3e8ee;flex:.8}#cthPf .pf-s{font-size:16px}#cthPf .pf-h b{font-size:17px}}`;
+function showProof(type) {
+  const make = CTPF[type] || CTPF.centre, pf = make(), N = pf.steps.length;
+  if (!document.getElementById('cthPfCss')) { const s = document.createElement('style'); s.id = 'cthPfCss'; s.textContent = PF_CSS; document.head.appendChild(s); }
+  const old = document.getElementById('cthPf'); if (old && old._close) old._close();
+  const ov = document.createElement('div'); ov.id = 'cthPf';
+  ov.innerHTML = `<div class="pf-card" role="dialog" aria-modal="true" aria-label="Proof"><div class="pf-h"><b></b><button class="pf-x" title="Close (Esc)" aria-label="Close">×</button></div>
+    <div class="pf-m"><div class="pf-fig"><canvas aria-label="The drawing for the proof"></canvas></div><div class="pf-steps" aria-live="polite"></div></div>
+    <div class="pf-f"><button data-pf="back">◀ <span>Back</span></button><button data-pf="play" class="pf-main"></button><button data-pf="next"><span>Next</span> ▶</button><button data-pf="replay">⟲ <span>Replay</span></button><span class="pf-n"></span></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('.pf-h b').textContent = 'Proof: ' + pf.title;
+  const cv = ov.querySelector('canvas'), c = cv.getContext('2d'), fig = ov.querySelector('.pf-fig'), list = ov.querySelector('.pf-steps'), bPlay = ov.querySelector('[data-pf="play"]'), nEl = ov.querySelector('.pf-n');
+  pf.steps.forEach((s, i) => { const d = document.createElement('div'); d.className = 'pf-s' + (i ? '' : ' goal'); const sm = document.createElement('small'); sm.textContent = i ? 'Step ' + i : 'To prove'; d.appendChild(sm); d.appendChild(document.createTextNode(s[0])); list.appendChild(d); });
+  let cur = 0, e = 1, raf = 0, timer = 0, playing = false, scale = 1;
+  const fit = () => { const b = fig.getBoundingClientRect(), s = Math.max(0.3, Math.min((b.width - 20) / PFW, (b.height - 20) / PFH)), dpr = window.devicePixelRatio || 1; scale = s;
+    cv.style.width = PFW * s + 'px'; cv.style.height = PFH * s + 'px'; cv.width = Math.round(PFW * s * dpr); cv.height = Math.round(PFH * s * dpr); paint(); };
+  const paint = () => { c.setTransform(scale * (window.devicePixelRatio || 1), 0, 0, scale * (window.devicePixelRatio || 1), 0, 0); pfDraw(c, pf, cur, easeT(e)); };
+  const showText = () => { [...list.children].forEach((d, i) => { d.hidden = i > cur; d.classList.toggle('on', i === cur && i > 0); }); const on = list.children[cur]; if (on) on.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    nEl.textContent = cur ? 'Step ' + cur + ' of ' + (N - 1) : ''; ov.querySelector('[data-pf="back"]').disabled = cur === 0; ov.querySelector('[data-pf="next"]').disabled = cur >= N - 1;
+    bPlay.innerHTML = playing ? '❚❚ <span>Pause</span>' : '▶ <span>Play</span>'; };
+  const animate = () => { cancelAnimationFrame(raf); const t0 = performance.now(); e = 0; const st2 = now => { e = Math.min(1, (now - t0) / 1100); paint(); if (e < 1) raf = requestAnimationFrame(st2); }; raf = requestAnimationFrame(st2); };
+  const wait = () => clearTimeout(timer);
+  const schedule = () => { wait(); if (!playing) return; if (cur >= N - 1) { playing = false; showText(); return; } timer = setTimeout(() => { go(cur + 1, true); }, 1600 + Math.min(7000, pf.steps[cur][0].length * 55)); };
+  const go = (i, auto) => { if (!auto) { playing = false; wait(); } cur = clamp(i, 0, N - 1); showText(); animate(); schedule(); };
+  const play = () => { if (playing) { playing = false; wait(); showText(); return; } playing = true; if (cur >= N - 1) go(0, true); else { showText(); schedule(); } };
+  const close = () => { wait(); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', key, true); ov.remove(); };
+  const key = e2 => { if (!document.body.contains(ov)) return; const k = e2.key;
+    if (k === 'Escape') close(); else if (k === 'ArrowRight' || k === 'PageDown') go(cur + 1); else if (k === 'ArrowLeft' || k === 'PageUp') go(cur - 1); else if (k === ' ' || k === 'Enter') play(); else if (k === 'r' || k === 'R') { playing = true; go(0, true); } else return;
+    e2.preventDefault(); e2.stopPropagation(); };
+  ov._close = close;
+  ov.querySelector('.pf-x').onclick = close;
+  ov.querySelector('[data-pf="back"]').onclick = () => go(cur - 1);
+  ov.querySelector('[data-pf="next"]').onclick = () => go(cur + 1);
+  ov.querySelector('[data-pf="replay"]').onclick = () => { playing = true; go(0, true); };
+  bPlay.onclick = play;
+  ['pointerdown', 'wheel', 'touchstart'].forEach(t => ov.addEventListener(t, ev => ev.stopPropagation(), { passive: true }));
+  window.addEventListener('keydown', key, true);
+  const ro = new ResizeObserver(fit); ro.observe(fig);
+  showText(); fit(); animate();
+}
+LIB.showProof = showProof;
 
 /* ---- 3D shapes and nets: drag to turn, tap to fold or unfold ---- */
 function spin3(q, dx, dy) { // free turn in every direction: drag sideways turns about the screen's up axis, up/down about its across axis
