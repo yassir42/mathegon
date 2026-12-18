@@ -2633,7 +2633,8 @@ const DEF = () => ({
   hl: { color: '#f4d03f', w: 18 }, shape: 'rect', fill: false, textSize: 22, textBold: false, textColor: '#1b2533',
   snap: true, lengths: true, penOnly: true, pressure: true, inkShape: true, holdMs: 1000, eraseMode: 'stroke', eraseSize: 12, showTitle: false, autoLabel: true, tips: true, pdfScale: 2, side: true,
   paperDef: { color: 'white', rule: 'grid10' },
-  inst: { ruler: { on: true, x: 0, y: 0, ang: 0, placed: false }, compass: { on: true, c: { x: 0, y: 0 }, p: { x: 0, y: 0 }, placed: false }, prot: { on: false, c: { x: 0, y: 0 }, ang: 0, placed: false }, sq: { on: false, x: 0, y: 0, ang: 0, type: 45, placed: false } }
+  instQuiet: true, // the board opens with no instruments; teachers add them from Construction tools
+  inst: { ruler: { on: false, x: 0, y: 0, ang: 0, placed: false }, compass: { on: false, c: { x: 0, y: 0 }, p: { x: 0, y: 0 }, placed: false }, prot: { on: false, c: { x: 0, y: 0 }, ang: 0, placed: false }, sq: { on: false, x: 0, y: 0, ang: 0, type: 45, placed: false } }
 });
 let st = DEF();
 const blobs = new Map(); // image id -> data URL
@@ -4901,6 +4902,8 @@ async function start() {
     } catch (e) { /* nothing to bring over */ }
   }
   if (!Array.isArray(st.pens) || st.pens.length !== 4) st.pens = DEF().pens;
+  if (!(loaded && loaded.instQuiet)) { // boards saved before this change had the ruler and compass on by default: hide them once
+    ['ruler', 'compass', 'prot', 'sq'].forEach(k => { if (st.inst[k]) st.inst[k].on = false; }); st.instQuiet = true; }
   if (!st.nbs[st.cn]) st.cn = 0; if (!NB().sections[NB().cs]) NB().cs = 0;
   if (dbOK) {
     const keys = await DB.keys('blobs') || [], used = new Set();
