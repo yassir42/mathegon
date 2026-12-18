@@ -297,7 +297,7 @@ body.noside #side{transform:translateX(-100%)}
 </div>
 <div class="pop" id="erPop" role="dialog" aria-label="Eraser"><h3>Eraser</h3><div class="seg" id="erMode"></div><h3>Size</h3><div class="seg" id="erSize"></div><p style="color:var(--mute);font-size:12.5px;margin:4px 2px 0">The eraser button on your pen uses the same setting.</p></div>
 <div id="radBox" hidden style="position:fixed;z-index:60;background:var(--dock);color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13.5px;width:214px"><div style="margin-bottom:6px;color:var(--mute)">Compass radius</div><div style="display:flex;gap:6px;align-items:center"><input id="radIn" type="number" step="0.1" min="0.2" max="30" inputmode="decimal" style="width:80px;padding:6px 8px;border-radius:8px;border:1px solid #556;background:#fff;color:#111;font-size:15px"> cm <button id="radOk" style="margin-left:auto;padding:6px 12px;border-radius:8px;border:0;background:var(--acc);color:#111;font-weight:600;cursor:pointer">Set</button></div><div style="display:flex;gap:5px;margin-top:8px;flex-wrap:wrap"><button data-rad="2" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">2</button><button data-rad="3" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">3</button><button data-rad="4" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">4</button><button data-rad="5" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">5</button><button data-rad="6" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">6</button><button data-rad="8" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">8</button></div></div>
-<div class="pop" id="geoPop" role="dialog" aria-label="Construct"><h3>Construct and measure</h3><div class="list" id="geoList"></div><div id="geoN" style="display:flex;align-items:center;gap:8px;margin:6px 4px 0;font-size:13px"><span style="color:var(--mute)">Regular polygon:</span><button data-n="-1" style="width:30px;height:28px;border-radius:7px;border:0;background:var(--dock2);color:inherit;cursor:pointer">−</button><b id="geoNv">5 sides</b><button data-n="1" style="width:30px;height:28px;border-radius:7px;border:0;background:var(--dock2);color:inherit;cursor:pointer">+</button></div><p style="color:var(--mute);font-size:12.5px;margin:8px 4px 0">Click existing points (they snap), or click empty space to make a new labelled point. Esc cancels.</p></div>
+<div class="pop" id="geoPop" role="dialog" aria-label="Construct"><h3>Construct and measure</h3><div class="list" id="geoList"></div><p style="color:var(--mute);font-size:12.5px;margin:8px 4px 0">Click existing points (they snap), or click empty space to make a new labelled point. Esc cancels.</p></div>
 <div class="pop" id="shapePop" role="dialog" aria-label="Shapes"><div class="list" id="shapeList"></div></div>
 <div class="pop" id="insPop" role="dialog" aria-label="Insert"><div class="list">
   <button data-i="file"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>PDF or picture from your computer<small>Ctrl+O</small></button>
@@ -3266,7 +3266,7 @@ function draw() {
   drawLaser(ctx, s);
   if (marquee) { ctx.save(); const a = marquee.a, b = marquee.b; ctx.fillStyle = 'rgba(242,169,59,.10)'; ctx.strokeStyle = '#f2a93b'; ctx.lineWidth = 1.5 / s; ctx.setLineDash([6 / s, 4 / s]); ctx.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y)); ctx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y)); ctx.restore(); }
   if (drag && drag.kind === 'lasso' && drag.pts.length > 1) { const L = drag.pts; ctx.save(); ctx.setLineDash([6 / s, 5 / s]); ctx.strokeStyle = '#c76a10'; ctx.lineWidth = 1.6 / s; ctx.fillStyle = 'rgba(242,169,59,.08)'; ctx.beginPath(); ctx.moveTo(L[0].x, L[0].y); for (const p of L) ctx.lineTo(p.x, p.y); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
-  if (st.tool === 'geo') { ctx.save(); ctx.strokeStyle = '#f2a93b'; ctx.lineWidth = 3 / s; for (const p of geoState.pts) { ctx.beginPath(); ctx.arc(p.x, p.y, 8 / s, 0, TAU); ctx.stroke(); } if (st.geo === 'poly' && geoState.pts.length > 1) { ctx.beginPath(); geoState.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); } ctx.globalAlpha = 0.5; ctx.lineWidth = 7 / s; const hl = x => { if (!x) return; if (x.o && x.o.r && (x.kind === 'circle' || x.kind === 'arc')) { ctx.beginPath(); ctx.arc(x.o.c.x, x.o.c.y, x.o.r, 0, TAU); ctx.stroke(); } else if (x.a) { ctx.beginPath(); ctx.moveTo(x.a.x, x.a.y); ctx.lineTo(x.b.x, x.b.y); ctx.stroke(); } }; hl(geoState.line); geoState.objs.forEach(hl); ctx.restore(); }
+  if (st.tool === 'geo') { ctx.save(); ctx.strokeStyle = '#f2a93b'; ctx.lineWidth = 3 / s; for (const p of geoState.pts) { ctx.beginPath(); ctx.arc(p.x, p.y, 8 / s, 0, TAU); ctx.stroke(); } if ((st.geo === 'poly' || st.geo === 'regpoly') && geoState.pts.length > 1) { ctx.beginPath(); geoState.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); } if (st.geo === 'regpoly' && geoState.pts.length >= 3) { const R = regVerts(geoState.pts); ctx.save(); ctx.setLineDash([7 / s, 6 / s]); ctx.lineWidth = 2 / s; ctx.globalAlpha = 0.75; ctx.beginPath(); R.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.stroke(); ctx.restore(); } ctx.globalAlpha = 0.5; ctx.lineWidth = 7 / s; const hl = x => { if (!x) return; if (x.o && x.o.r && (x.kind === 'circle' || x.kind === 'arc')) { ctx.beginPath(); ctx.arc(x.o.c.x, x.o.c.y, x.o.r, 0, TAU); ctx.stroke(); } else if (x.a) { ctx.beginPath(); ctx.moveTo(x.a.x, x.a.y); ctx.lineTo(x.b.x, x.b.y); ctx.stroke(); } }; hl(geoState.line); geoState.objs.forEach(hl); ctx.restore(); }
   if (!RP.on) drawInstruments(ctx, s); // during a replay only the replay's own tools show
   if (eraserRing) { ctx.save(); ctx.strokeStyle = 'rgba(30,39,49,.7)'; ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.2 / s; ctx.beginPath(); ctx.arc(eraserRing.p.x, eraserRing.p.y, eraserRing.r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); }
   if (snapMark) { ctx.save(); ctx.strokeStyle = '#f2a93b'; ctx.lineWidth = 2 / s; ctx.beginPath(); ctx.arc(snapMark.x, snapMark.y, 7 / s, 0, TAU); ctx.stroke(); ctx.restore(); }
@@ -3468,7 +3468,7 @@ const GEO = [
   ['circ3', 'Circle through three points', 'Click three points.', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="1.6" fill="currentColor"/><circle cx="5.2" cy="16" r="1.6" fill="currentColor"/><circle cx="18.8" cy="16" r="1.6" fill="currentColor"/>'],
   ['parmark', 'Parallel marks', 'Click a segment or line to add arrows. Click again for 2 or 3; a fourth click removes them.', '<path d="M3 8h18M3 16h18M10 6l2 2-2 2M10 14l2 2-2 2"/>'],
   ['poly', 'Polygon', 'Tap the corners one by one. Tap the first corner again to close the shape.', '<path d="M5 18L8 6l9-1 3 9-8 5z"/><circle cx="5" cy="18" r="1.6" fill="currentColor"/><circle cx="8" cy="6" r="1.6" fill="currentColor"/><circle cx="17" cy="5" r="1.6" fill="currentColor"/><circle cx="20" cy="14" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/>'],
-  ['regpoly', 'Regular polygon', 'Tap two points for one side. Choose the number of sides below the list.', '<path d="M12 3l8.5 6.2-3.2 10H6.7L3.5 9.2z"/><circle cx="6.7" cy="19.2" r="1.6" fill="currentColor"/><circle cx="17.3" cy="19.2" r="1.6" fill="currentColor"/>'],
+  ['regpoly', 'Regular polygon', 'Tap the corners one by one: 3 corners make a triangle, 4 a square, 5 a pentagon. Tap the first corner again to finish. The first two corners give the side length.', '<path d="M12 3l8.5 6.2-3.2 10H6.7L3.5 9.2z"/><circle cx="6.7" cy="19.2" r="1.6" fill="currentColor"/><circle cx="17.3" cy="19.2" r="1.6" fill="currentColor"/>'],
   ['eqmark', 'Equal-length marks', 'Click a segment to add a tick. Click again for 2 or 3; a fourth click removes them.', '<path d="M3 12h18M10 8v8M14 8v8"/>']
 ];
 let geoState = { pts: [], line: null, objs: [] };
@@ -3532,18 +3532,47 @@ function geoClick(w) {
   if (k === 'poly') { // GeoGebra-style polygon: corners one by one, close on the first corner
     const p = geoPoint(w); if (g.pts.length >= 3 && (p === g.pts[0] || dist(p, g.pts[0]) < 1e-6)) { commit(); objs().push({ t: 'poly', pts: g.pts.map(q => ({ x: q.x, y: q.y })), closed: true, color: st.pens[st.pen].color, w: Math.min(3, st.pens[st.pen].w) }); const n = g.pts.length; changed(true); geoReset(false); hint(`${n} corners: ${['', '', '', 'triangle', 'quadrilateral', 'pentagon', 'hexagon', 'heptagon', 'octagon', 'nonagon', 'decagon'][n] || n + '-sided polygon'} drawn. Select it to drag its corners.`, 4000, true); return; }
     if (g.pts.length && dist(p, g.pts[g.pts.length - 1]) < 1e-6) return; g.pts.push(p); hint(g.pts.length < 3 ? `Polygon: ${g.pts.length} corner${g.pts.length > 1 ? 's' : ''}. Keep tapping corners.` : `Polygon: ${g.pts.length} corners. Tap the first corner to close it.`, 5000, true); draw(); return; }
+  if (k === 'regpoly') { // the number of corners tapped is the number of sides
+    const before = objs().length, p = geoPoint(w), made = objs().length > before ? objs()[objs().length - 1] : null;
+    if (g.pts.length >= 3 && (p === g.pts[0] || dist(p, g.pts[0]) < 1e-6)) { if (made) { objs().pop(); ver++; } regFinish(); return; }
+    if (g.pts.length && dist(p, g.pts[g.pts.length - 1]) < 1e-6) { if (made) { objs().pop(); ver++; } return; }
+    g.pts.push(p); (g.made = g.made || [])[g.pts.length - 1] = made;
+    const n = g.pts.length;
+    hint(n < 3 ? `Regular polygon: ${n} corner${n > 1 ? 's' : ''}. Keep tapping corners.` : `Regular polygon: ${n} corners (${POLY_NAMES[n] || n + '-sided polygon'}). Tap another corner, or tap the first corner to finish.`, 6000, true); draw(); return; }
   g.pts.push(geoPoint(w));
   const need = { line2: 2, ray: 2, mid: 2, pbis: 2, perp: 1, para: 1, abis: 3, angle: 3, dist: 2, circ3: 3, regpoly: 2 }[k];
   if (lineFirst && !g.line) { hint('Now click a line or segment.', 4000, true); draw(); return; }
   if (g.pts.length >= need) geoFinish(); else { hint(`${geoInfo()[1]}: point ${g.pts.length} of ${need} chosen.`, 4000, true); draw(); }
 }
+const POLY_NAMES = ['', '', '', 'triangle', 'square', 'pentagon', 'hexagon', 'heptagon', 'octagon', 'nonagon', 'decagon'];
+// A regular polygon with as many corners as were tapped: the first two taps are one side,
+// and it turns the same way (clockwise or anticlockwise) as the taps went round.
+function regVerts(P) {
+  const n = P.length; let a = 0;
+  for (let i = 0; i < n; i++) { const p = P[i], q = P[(i + 1) % n]; a += p.x * q.y - q.x * p.y; }
+  const t = (a > 0 ? 1 : -1) * TAU / n, pts = [V(P[0].x, P[0].y), V(P[1].x, P[1].y)]; let d = sub(P[1], P[0]);
+  for (let i = 2; i < n; i++) { d = V(d.x * Math.cos(t) - d.y * Math.sin(t), d.x * Math.sin(t) + d.y * Math.cos(t)); pts.push(add(pts[i - 1], d)); }
+  return pts;
+}
+function regFinish() {
+  const g = geoState, P = g.pts, n = P.length, S = geoStyle();
+  if (dist(P[0], P[1]) < 1e-6) { geoReset(false); hint('Pick two different points.', 2500, true); draw(); return; }
+  const pts = regVerts(P);
+  commit();
+  const list = objs(), extra = [];
+  for (let i = 2; i < n; i++) { // move the points we just made onto the true corners; keep points that were already there
+    const m = g.made && g.made[i];
+    if (m && list.includes(m)) { m.p.x = pts[i].x; m.p.y = pts[i].y; }
+    else { const e = { t: 'point', p: V(pts[i].x, pts[i].y), label: st.autoLabel ? nextLabel() : '', color: S.color }; list.push(e); extra.push(e); }
+  }
+  list.push({ t: 'poly', pts, closed: true, ...S });
+  changed(true); geoReset(false);
+  hint(`Regular polygon drawn: ${n} equal sides (${POLY_NAMES[n] || n + '-sided polygon'}).`, 4000, true);
+}
 function geoFinish() {
   const k = st.geo, g = geoState, P = g.pts, S = geoStyle();
   const line = (a, b, kind) => ({ t: 'line', a: V(a.x, a.y), b: V(b.x, b.y), kind: kind || 'line', ...S });
   switch (k) {
-    case 'regpoly': { const n = Math.max(3, Math.min(20, st.geoN || 5)); if (dist(P[0], P[1]) < 1e-6) break; const pts = [V(P[0].x, P[0].y), V(P[1].x, P[1].y)]; let d = sub(P[1], P[0]); const t = -TAU / n;
-      for (let i = 2; i < n; i++) { d = V(d.x * Math.cos(t) - d.y * Math.sin(t), d.x * Math.sin(t) + d.y * Math.cos(t)); pts.push(add(pts[i - 1], d)); }
-      const extra = pts.slice(2).map(p => ({ t: 'point', p: V(p.x, p.y), label: '', color: S.color })); geoAdd([{ t: 'poly', pts, closed: true, ...S }].concat(extra), `Regular ${n}-sided polygon drawn.`); if (st.autoLabel) { extra.forEach(e => { e.label = nextLabel(); }); changed(); } return; }
     case 'line2': if (dist(P[0], P[1]) < 1e-6) break; geoAdd([line(P[0], P[1])]); return;
     case 'ray': if (dist(P[0], P[1]) < 1e-6) break; geoAdd([line(P[0], P[1], 'ray')]); return;
     case 'mid': { const m = mul(add(P[0], P[1]), 0.5); geoAdd([{ t: 'point', p: m, label: st.autoLabel ? nextLabel() : '', color: S.color }], 'Midpoint added.'); return; }
@@ -4566,8 +4595,6 @@ function openPop(id, btn) {
   p.style.top = (r.top > innerHeight / 2 ? Math.max(8, r.top - h - 8) : r.bottom + 8) + 'px';
 }
 $('geoList').innerHTML = GEO.map(([k, l, , ico]) => `<button data-geo="${k}"><svg viewBox="0 0 24 24">${ico}</svg>${l}</button>`).join('');
-$('geoN').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; e.stopPropagation(); st.geoN = Math.max(3, Math.min(20, (st.geoN || 5) + +b.dataset.n)); $('geoNv').textContent = st.geoN + ' sides'; save(); });
-$('geoNv').textContent = (st.geoN || 5) + ' sides';
 $('constBtn').addEventListener('click', () => { st.showConst = !st.showConst; closePops(); ui(); save(); });
 $('botBtn').addEventListener('click', () => { st.showBot = !st.showBot; closePops(); ui(); save(); });
 $('quickSel').addEventListener('click', () => { const b = document.querySelector('#top [data-tool="select"]'); if (b) b.click(); });
@@ -11940,13 +11967,23 @@ function gmTTT(st) { let timer = 0;
   gmEl('button', 'gbtn pri big', '▶ Start', st.querySelector('.tp')).onclick = () => play({ cpu: null });
   const play = mode => { const COL = { X: '#eb5757', O: '#2f80ed' }, NAME = mode.cpu ? { X: 'You', O: 'Computer' } : { X: 'Player X', O: 'Player O' };
     const S = { b: Array(9).fill(''), turn: 'X', sc: { X: 0, O: 0, D: 0 }, over: false, win: null, first: 'X', busy: false };
-    const reset = () => { S.b = Array(9).fill(''); S.over = false; S.win = null; S.first = S.first === 'X' ? 'O' : 'X'; S.turn = S.first; draw(); cpuGo(); };
+    const reset = () => { clearTimeout(timer); st.querySelectorAll('.gend').forEach(e => e.remove()); S.b = Array(9).fill(''); S.over = false; S.win = null; S.first = S.first === 'X' ? 'O' : 'X'; S.turn = S.first; draw(); cpuGo(); };
     const draw = () => { st.innerHTML = `<div class="gtop"><span class="pill" style="color:${COL.X}">✖ ${NAME.X}: ${S.sc.X}</span><span class="pill">Draws: ${S.sc.D}</span><span class="pill" style="color:${COL.O}">⭕ ${NAME.O}: ${S.sc.O}</span></div>
-        <div class="gtitle" style="margin-top:34px;font-size:34px">${S.over ? '&nbsp;' : S.busy && mode.cpu ? '🤖 The computer is thinking…' : `<span style="color:${COL[S.turn]}">${NAME[S.turn]}</span>${NAME[S.turn] === 'You' ? 'r turn' : '’s turn'} (${S.turn === 'X' ? '✖' : '⭕'})`}</div>
+        <div class="gtitle" style="margin-top:34px;font-size:34px">${S.over ? (S.win ? `<span style="color:${COL[S.b[S.win[0]]]}">✨ Three in a row!</span>` : '🤝 The board is full') : S.busy && mode.cpu ? '🤖 The computer is thinking…' : `<span style="color:${COL[S.turn]}">${NAME[S.turn]}</span>${NAME[S.turn] === 'You' ? 'r turn' : '’s turn'} (${S.turn === 'X' ? '✖' : '⭕'})`}</div>
         <div class="brd" style="display:grid;grid-template-columns:repeat(3,min(140px,14vh));grid-template-rows:repeat(3,min(140px,14vh));gap:10px;background:#2a3542;padding:10px;border-radius:20px"></div><div class="gpick" style="margin-top:18px"></div>`;
       const brd = st.querySelector('.brd');
-      S.b.forEach((v, i) => { const c = gmEl('button', null, v === 'X' ? '✖' : v === 'O' ? '⭕' : '', brd); Object.assign(c.style, { border: 0, borderRadius: '14px', background: S.win && S.win.includes(i) ? '#24502f' : '#0f1720', color: COL[v] || '#fff', font: "900 min(76px,8vh) 'Inter Tight',sans-serif", cursor: v || S.over ? 'default' : 'pointer', transition: 'background .2s' });
+      S.b.forEach((v, i) => { const c = gmEl('button', null, v === 'X' ? '✖' : v === 'O' ? '⭕' : '', brd); Object.assign(c.style, { border: 0, borderRadius: '14px', background: S.win && S.win.includes(i) ? '#fff3b0' : '#0f1720', color: COL[v] || '#fff', font: "900 min(76px,8vh) 'Inter Tight',sans-serif", cursor: v || S.over ? 'default' : 'pointer', transition: 'background .2s' });
+        if (S.win && S.win.includes(i)) { c.style.boxShadow = '0 0 0 4px #ffd24a, 0 0 34px 6px rgba(255,210,74,.75)'; c.style.position = 'relative'; c.style.zIndex = 1;
+          if (c.animate) c.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }], { duration: 420, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', delay: S.win.indexOf(i) * 140 }); }
         c.onclick = () => { if (v || S.over || S.busy || (mode.cpu && S.turn === 'O')) return; if (quiz) ask(i); else place(i); }; });
+      if (S.win) { // a line drawn through the three in a row
+        brd.style.position = 'relative'; const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), ln = document.createElementNS(ns, 'line');
+        Object.assign(svg.style, { position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 2, overflow: 'visible' });
+        const cells = brd.children, br = brd.getBoundingClientRect(), mid = k => { const r = cells[k].getBoundingClientRect(); return [r.left - br.left + r.width / 2, r.top - br.top + r.height / 2]; };
+        const [x1, y1] = mid(S.win[0]), [x2, y2] = mid(S.win[2]), ex = (x2 - x1) * 0.18, ey = (y2 - y1) * 0.18;
+        [['x1', x1 - ex], ['y1', y1 - ey], ['x2', x2 + ex], ['y2', y2 + ey], ['stroke', COL[S.b[S.win[0]]]], ['stroke-width', 12], ['stroke-linecap', 'round']].forEach(([a, v]) => ln.setAttribute(a, v));
+        const L = Math.hypot(x2 - x1 + 2 * ex, y2 - y1 + 2 * ey); ln.style.strokeDasharray = L; ln.style.strokeDashoffset = L; ln.style.transition = 'stroke-dashoffset .5s ease-out .25s';
+        svg.appendChild(ln); brd.appendChild(svg); requestAnimationFrame(() => requestAnimationFrame(() => { ln.style.strokeDashoffset = 0; })); }
       const pk = st.querySelector('.gpick');
       gmEl('button', 'gbtn', 'New game', pk).onclick = reset;
       gmEl('button', 'gbtn' + (quiz ? ' on' : ''), quiz ? '🧮 Questions: on' : '🧮 Questions: off', pk).onclick = () => { quiz = !quiz; lesSet('gmTttQuiz2', quiz); draw(); };
@@ -11956,9 +11993,11 @@ function gmTTT(st) { let timer = 0;
       gmOpts(Q.a, 4).forEach(o => { const b = gmEl('button', 'gbtn big', gmFmt(o), r); b.style.minWidth = '140px'; b.onclick = () => { if (r.dataset.done) return; r.dataset.done = 1;
         if (gmEq(o, Q.a)) { b.style.background = '#27ae60'; gmS('ok'); setTimeout(() => { m.remove(); place(i); }, 450); }
         else { b.style.background = '#eb5757'; gmFlash(b, 'shake'); gmS('bad'); [...r.children].forEach(x => { if (gmEq(+x.textContent.replace('−', '-'), Q.a)) x.style.background = '#27ae60'; }); m.querySelector('.s').textContent = 'Not quite: you miss this turn.'; setTimeout(() => { m.remove(); S.turn = S.turn === 'X' ? 'O' : 'X'; draw(); cpuGo(); }, 1500); } }; }); };
-    const finish = (title, col) => { S.over = true; draw(); const e = gmEl('div', 'gend', `<div class="t" style="color:${col || '#fff'}">${title}</div>`, st); e.style.background = 'rgba(15,23,32,.82)'; const r = gmEl('div', 'gpick', null, e); gmEl('button', 'gbtn pri big', 'Play again', r).onclick = reset; gmEl('button', 'gbtn big', 'Look at the board', r).onclick = () => e.remove(); };
+    const finish = (title, col) => { S.over = true; draw(); // show the last move and the winning line first, then who won
+      clearTimeout(timer); timer = setTimeout(() => showEnd(title, col), S.win ? 2000 : 1200); };
+    const showEnd = (title, col) => { if (!S.over) return; if (S.win && !(mode.cpu && S.b[S.win[0]] === 'O')) gmConf(st, 80); const e = gmEl('div', 'gend', `<div class="t" style="color:${col || '#fff'}">${title}</div>`, st); e.style.background = 'rgba(15,23,32,.82)'; const r = gmEl('div', 'gpick', null, e); gmEl('button', 'gbtn pri big', 'Play again', r).onclick = reset; gmEl('button', 'gbtn big', 'Look at the board', r).onclick = () => e.remove(); };
     const place = i => { S.b[i] = S.turn; gmS('go'); const w = gmWin(S.b, S.turn);
-      if (w) { S.win = w; S.sc[S.turn]++; gmS('end'); if (!(mode.cpu && S.turn === 'O')) gmConf(st, 80); return finish(mode.cpu ? (S.turn === 'X' ? '🎉 You win!' : '🤖 The computer wins. Try again!') : `🎉 ${NAME[S.turn]} wins!`, COL[S.turn]); }
+      if (w) { S.win = w; S.sc[S.turn]++; gmS('end'); return finish(mode.cpu ? (S.turn === 'X' ? '🎉 You win!' : '🤖 The computer wins. Try again!') : `🎉 ${NAME[S.turn]} wins!`, COL[S.turn]); }
       if (S.b.every(Boolean)) { S.sc.D++; gmS('end'); return finish('🤝 It’s a draw!'); }
       S.turn = S.turn === 'X' ? 'O' : 'X'; draw(); cpuGo(); };
     const cpuGo = () => { if (!mode.cpu || S.over || S.turn !== 'O') return; S.busy = true; draw();
