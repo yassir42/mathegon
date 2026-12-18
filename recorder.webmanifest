@@ -1,0 +1,16 @@
+{
+  "id": "recorder.html",
+  "name": "Screen Recorder",
+  "short_name": "Recorder",
+  "description": "Record your screen, your voice and the computer's sound. Videos are saved on your computer only.",
+  "start_url": "recorder.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#18212b",
+  "theme_color": "#1e2731",
+  "icons": [
+    { "src": "recorder-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "recorder-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "recorder-icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

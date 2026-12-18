@@ -285,7 +285,22 @@ const T = {
   'Please choose a rating or write a message.': 'اختر تقييمًا أو اكتب رسالة من فضلك.', 'Thank you!': 'شكرًا لك!',
   'You are offline, so your feedback is saved on this computer. It will send itself when you are back online.': 'أنت غير متصل، لذلك حُفظت ملاحظاتك على هذا الجهاز. سترسل تلقائيًا عند عودة الاتصال.',
   'Your feedback has been sent. It really helps make the board better.': 'تم إرسال ملاحظاتك. إنها تساعد حقًا في تحسين السبورة.',
-  'You are not signed in, so this is sent without your name or email.': 'أنت غير مسجّل الدخول، لذلك تُرسل بدون اسمك أو بريدك.'
+  'You are not signed in, so this is sent without your name or email.': 'أنت غير مسجّل الدخول، لذلك تُرسل بدون اسمك أو بريدك.',
+  // screen recorder
+  'Record screen': 'تسجيل الشاشة', 'Press to record your screen': 'اضغط لتسجيل شاشتك', 'Record your screen': 'سجّل شاشتك',
+  'Next, the browser asks what to record: the entire screen, one window, or this tab. The video is saved on this computer only.': 'بعد ذلك يسألك المتصفح ماذا تريد أن تسجّل: الشاشة كاملة، أو نافذة واحدة، أو هذا التبويب. يُحفظ الفيديو على هذا الجهاز فقط.',
+  'Computer sound': 'صوت الكمبيوتر', 'Sound from videos and websites you play.': 'صوت الفيديوهات والمواقع التي تشغّلها.',
+  'My microphone': 'الميكروفون', 'Your voice while you explain.': 'صوتك وأنت تشرح.',
+  'Count down 3, 2, 1 before starting': 'عدّ تنازلي 3، 2، 1 قبل البدء', 'Gives you a moment to get ready.': 'يمنحك لحظة لتستعد.',
+  '⏺ Choose what to record': '⏺ اختر ما تريد تسجيله',
+  '❚❚ Pause': '❚❚ إيقاف مؤقت', '▶ Resume': '▶ متابعة', '■ Stop': '■ إيقاف', 'Recording': 'التسجيل',
+  'Your recording is ready': 'التسجيل جاهز', '⬇ Download': '⬇ تنزيل', '✓ Downloaded': '✓ تم التنزيل', 'Record again': 'سجّل مرة أخرى',
+  'It is not saved yet. Press “Download” to keep it in your Downloads folder.': 'لم يُحفظ بعد. اضغط «تنزيل» لحفظه في مجلد التنزيلات.',
+  'Recording did not start': 'لم يبدأ التسجيل', 'The recording is empty': 'التسجيل فارغ', 'Nothing was recorded. Please try again.': 'لم يُسجَّل شيء. حاول مرة أخرى من فضلك.',
+  'Screen recording is not available here': 'تسجيل الشاشة غير متاح هنا',
+  'Please open the board in Chrome or Edge on a computer. Phones and iPads cannot record the screen from a web page.': 'افتح السبورة في Chrome أو Edge على كمبيوتر من فضلك. لا يمكن للهواتف وأجهزة iPad تسجيل الشاشة من صفحة ويب.',
+  'The microphone could not be used, so this video has no voice. Check that the browser is allowed to use the microphone.': 'تعذّر استخدام الميكروفون، لذلك لا يوجد صوتك في هذا الفيديو. تأكد أن المتصفح مسموح له باستخدام الميكروفون.',
+  'There is no computer sound in this video. To include it, choose “Entire screen” or a browser tab and tick “Share audio”.': 'لا يوجد صوت الكمبيوتر في هذا الفيديو. لإضافته اختر «الشاشة بأكملها» أو تبويبًا وفعّل «مشاركة الصوت».'
 };
 const P = [ // text that contains numbers or names
   [/^(\d+) pages? · (fixed|movable)$/, (m) => `${m[1]} ${m[1] === '1' ? 'صفحة' : 'صفحات'} · ${m[2] === 'fixed' ? 'ثابتة' : 'قابلة للتحريك'}`],

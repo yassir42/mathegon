@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen Recorder</title>
+<meta name="theme-color" content="#1e2731">
+<meta name="description" content="Record your screen, your voice and the computer's sound. Videos are saved on your computer only.">
+<link rel="manifest" href="recorder.webmanifest">
+<link rel="icon" href="recorder-icon.svg" type="image/svg+xml">
+<style>
+html,body{margin:0;min-height:100%;background:#18212b;color:#eef2f6;font:15px/1.45 "Inter Tight","Segoe UI",system-ui,sans-serif}
+main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box}
+header{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700}
+header img{width:40px;height:40px}
+#recApp{width:min(440px,100%)}#recApp .cbr-card{width:100%;box-sizing:border-box}
+.foot{font-size:13px;color:#9fb0c2;text-align:center;max-width:440px}
+.foot a{color:#f2c27a}
+#install[hidden]{display:none}
+#install{min-height:40px;border-radius:11px;border:1px solid #4a5868;background:#2a3542;color:#eef2f6;font:600 14px inherit;font-family:inherit;padding:0 16px;cursor:pointer}
+</style>
+<script>window.CB_RECORDER_PAGE = true;</script>
+<script src="recorder.js"></script>
+</head>
+<body>
+<main>
+  <header><img src="recorder-icon.svg" alt="">Screen Recorder</header>
+  <div id="recApp"></div>
+  <button id="install" type="button" hidden>⬇ Install on this computer</button>
+  <p class="foot">Works in Chrome and Edge. For the computer's sound, choose “Entire screen” and tick “Share system audio”.<br><a href="./">Open Construction Board</a></p>
+</main>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+let ask = null; const ib = document.getElementById('install');
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; ib.hidden = false; });
+ib.onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; ib.hidden = true; };
+addEventListener('appinstalled', () => { ib.hidden = true; });
+</script>
+</body>
+</html>
