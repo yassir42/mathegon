@@ -267,6 +267,7 @@ body.noside #side{transform:translateX(-100%)}
   <button data-s="openpdf" id="selOpenPdf" style="display:none" title="Open the attached PDF">Open PDF</button>
   <button data-s="pdfpages" id="selPdfPages" style="display:none" title="Put the PDF's pages on the board as a printout">Show pages</button>
   <button data-s="sheet" id="selSheet" style="display:none" title="Select every page of this worksheet">Whole worksheet</button>
+  <button data-s="replay" title="Replay how the selected part was built, step by step (R)">Replay</button>
   <button data-s="dup" title="Duplicate (Ctrl+D)">Duplicate</button>
   <button data-s="recolor" title="Choose a colour for the selection">Recolour</button>
   <button data-s="front" title="Bring to front">To front</button>
@@ -3113,15 +3114,20 @@ const RP = {
     if (o.t === 'image' || o.t === 'wid') return 450;
     return 850;
   },
-  open() {
-    const pg = page(); this.list = pg.objs.filter(o => !(o.t === 'image' && o.locked));
-    if (!this.list.length) { hint('Nothing to replay on this section yet.', 2600, true); return; }
+  // only: the selected things. Then just they are rebuilt, in the order they were made, and the rest of the page stays faintly in view.
+  open(only) {
+    const pg = page(), want = only && only.length ? new Set(only) : null, all = pg.objs.filter(o => !(o.t === 'image' && o.locked));
+    this.list = want ? all.filter(o => want.has(o)) : all; this.rest = want ? all.filter(o => !want.has(o)) : [];
+    if (!this.list.length) { hint(want ? 'This cannot be replayed. Select drawings, lines or shapes first.' : 'Nothing to replay on this section yet.', 2600, true); return; }
+    this.keepSel = want ? [...this.list] : null;
     this.pg = pg; this.dur = this.list.map(o => this.timeOf(o)); this.start = []; let acc = 0;
     for (const d of this.dur) { this.start.push(acc); acc += d + 180; } // short pause between steps
     this.total = acc; this.t = 0; this.on = true; sel = []; preview = null; closePops();
-    $('rpBar').hidden = false; $('rpShield').hidden = false; $('rpSlider').max = String(this.total); this.play(); this.sync();
+    $('rpBar').hidden = false; $('rpShield').hidden = false; $('rpBar').classList.toggle('part', !!want); $('rpSlider').max = String(this.total); this.play(); this.sync();
   },
-  close() { this.pause(); this.on = false; this.pg = null; $('rpBar').hidden = true; $('rpShield').hidden = true; draw(); },
+  close() { this.pause(); this.on = false; this.pg = null; this.rest = [];
+    if (this.keepSel) { const live = new Set(objs()); sel = this.keepSel.filter(o => live.has(o)); this.keepSel = null; }
+    $('rpBar').hidden = true; $('rpShield').hidden = true; draw(); },
   play() { if (this.t >= this.total) this.t = 0; this.playing = true; this.last = performance.now(); cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(n => this.tick(n)); this.sync(); },
   pause() { this.playing = false; cancelAnimationFrame(this.raf); this.sync(); },
   tick(now) {
@@ -3140,7 +3146,7 @@ const RP = {
     if (!this.on) return;
     const k = this.stepIndex(), done = this.t >= this.total;
     $('rpSlider').value = String(Math.round(this.t));
-    $('rpStep').textContent = 'Step ' + k + ' of ' + this.list.length;
+    $('rpStep').textContent = (this.keepSel ? 'Selected part: step ' : 'Step ') + k + ' of ' + this.list.length;
     const pb = $('rpPlay'); pb.textContent = this.playing ? '⏸' : (done ? '↺' : '▶');
     pb.title = this.playing ? 'Pause (Space)' : (done ? 'Play again (Space)' : 'Play (Space)'); pb.setAttribute('aria-label', pb.title);
   },
@@ -3189,6 +3195,7 @@ const RP = {
   },
   paint(c, s, dark) {
     let cur = null;
+    if (this.rest && this.rest.length) { c.save(); c.globalAlpha = 0.22; for (const o of this.rest) drawObj(c, o, s, dark); c.restore(); }
     for (let i = 0; i < this.list.length; i++) {
       const o = this.list[i], f = (this.t - this.start[i]) / this.dur[i];
       if (f <= 0) break;
@@ -3226,7 +3233,7 @@ function setupReplay() {
   $('rpBtn').addEventListener('click', () => RP.open());
   document.addEventListener('keydown', e => {
     const typing = e.target && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) && e.target.id !== 'rpSlider';
-    if (!RP.on) { if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'r' || e.key === 'R') && st.tool !== 'text') { /* R opens the replay */ RP.open(); e.preventDefault(); e.stopImmediatePropagation(); } return; }
+    if (!RP.on) { if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'r' || e.key === 'R') && st.tool !== 'text') { /* R opens the replay: of the selection if something is selected */ RP.open(sel.length ? sel : null); e.preventDefault(); e.stopImmediatePropagation(); } return; }
     if (e.key === 'Escape') RP.close();
     else if (e.key === ' ') RP.playing ? RP.pause() : RP.play();
     else if (e.key === 'ArrowRight') $('rpNext').click();
@@ -4739,6 +4746,7 @@ function recolorPop(b) {
 $('selbar').addEventListener('click', e => {
   const b = e.target.closest('[data-s]'); if (!b || !sel.length) return; const a = b.dataset.s, A = objs();
   if (a === 'del') delSel();
+  if (a === 'replay') { RP.open(sel); return; }
   if (a === 'openpdf') { const o = sel.find(z => z.file); if (o) openAttachment(o); return; }
   if (a === 'pdfpages') { const o = sel.find(z => z.file); if (o) attachmentPages(o); return; }
   if (a === 'sheet') { const all = new Set(); sel.forEach(o => sheetOf(o).forEach(z => all.add(z))); commit(); all.forEach(z => delete z.locked); sel = [...all]; changed(); hint(sel.length + ' pages selected: move, delete or set them as background together.', 2500, true); return; }
