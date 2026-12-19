@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Construction Board</title>
+<title>Demso Maths</title>
 <meta name="theme-color" content="#1e2731">
 <meta name="description" content="A maths teaching board for teachers: geometry instruments, lessons, games and worksheets. Works offline and saves to your account.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -4524,7 +4524,7 @@ function pagesToSection(s2, map) {
 async function openNotebookFile(f) {
   try {
     const d = JSON.parse(await f.text());
-    if (!d || d.format !== 'construction-board-notebook' || !d.nb || !Array.isArray(d.nb.sections)) { hint('That file is not a Construction Board notebook.', 3500, true); return; }
+    if (!d || d.format !== 'construction-board-notebook' || !d.nb || !Array.isArray(d.nb.sections)) { hint('That file is not a Demso Maths notebook.', 3500, true); return; }
     const map = {};
     for (const [id, url] of Object.entries(d.blobs || {})) if (typeof url === 'string' && url.startsWith('data:image/')) map[id] = addBlob(url);
     const nb = mkNotebook(String(d.nb.name || f.name.replace(/\.json$/i, '')).slice(0, 60));
@@ -4934,7 +4934,7 @@ function showShared(row) {
   for (const k in (d.blobs || {})) if (typeof d.blobs[k] === 'string' && /^data:/.test(d.blobs[k])) { blobs.set(k, d.blobs[k]); imgs.delete(k); }
   st.showR = d.showR !== false; st.showC = d.showC !== false;
   const nb = mkNotebook('Shared'); nb.sections = [sec]; st.nbs = [nb]; st.cn = 0; nb.cs = 0; viewAt = row.updated_at;
-  $('vbTitle').textContent = sec.name; document.title = sec.name + ' · Construction Board';
+  $('vbTitle').textContent = sec.name; document.title = sec.name + ' · Demso Maths';
 }
 async function startViewer() {
   document.body.classList.add('viewing'); $('viewBar').hidden = false;

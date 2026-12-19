@@ -1,6 +1,6 @@
 {
-  "name": "Construction Board",
-  "short_name": "Board",
+  "name": "Demso Maths",
+  "short_name": "Demso Maths",
   "description": "A maths teaching board: geometry instruments, lessons, games and worksheets. Works offline.",
   "start_url": "./",
   "scope": "./",

@@ -9,7 +9,7 @@ const C = window.CB_CONFIG || {};
 const BASE = String(C.SUPABASE_URL || '').replace(/\/+$/, '');
 const KEY = String(C.SUPABASE_ANON_KEY || '');
 const ON = !!(BASE && KEY);
-const APP = C.APP_NAME || 'Construction Board';
+const APP = C.APP_NAME || 'Demso Maths';
 
 /* ---------- small helpers ---------- */
 const LS = {
