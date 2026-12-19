@@ -6,6 +6,9 @@
    iPads cannot record the screen from a web page, so the button is hidden there.
 
    On the board: a small "⏺ Record" button sits above the saving chip, bottom right.
+   Nothing of the recorder is in the video: while recording there is only an invisible
+   spot in that corner. Clicking it pauses the recording first and then shows the bar
+   (Resume / Stop); Resume hides the bar first and then goes on recording.
    On recorder.html (the stand-alone app) set window.CB_RECORDER_PAGE = true and
    put <div id="recApp"></div> in the page. */
 (function () {
@@ -35,6 +38,9 @@ function mb(bytes) { return bytes < 1048576 ? Math.max(1, Math.round(bytes / 102
 /* ---------- styles ---------- */
 const css = `
 #cbrBtn,#cbrBar{position:fixed;bottom:calc(54px + env(safe-area-inset-bottom, 0px));right:12px;z-index:45;display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:17px;border:0;background:#1e2731;color:#eef2f6;font:600 12.5px "Inter Tight","Segoe UI",system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+#cbrBtn[hidden],#cbrBar[hidden]{display:none}
+#cbrSpot{position:fixed;bottom:calc(48px + env(safe-area-inset-bottom, 0px));right:0;z-index:45;width:150px;height:46px;border:0;padding:0;margin:0;background:transparent;opacity:0;cursor:default;outline:none;-webkit-tap-highlight-color:transparent}
+#cbrTip{position:fixed;bottom:calc(54px + env(safe-area-inset-bottom, 0px));right:12px;z-index:220;height:34px;padding:0 14px;border-radius:17px;background:#ff5a4e;color:#1b0d0e;font:600 13px/34px "Inter Tight","Segoe UI",system-ui,sans-serif;pointer-events:none}
 #cbrBtn:hover{background:#2a3542}#cbrBtn:focus-visible,#cbrBar button:focus-visible{outline:3px solid #f2a93b;outline-offset:2px}
 #cbrBtn i{width:10px;height:10px;border-radius:50%;background:#ff5a4e;flex:none}
 #cbrBar{cursor:default;padding:0 4px 0 12px;gap:4px;background:#2b1416;box-shadow:0 0 0 2px #ff5a4e,0 4px 14px rgba(0,0,0,.3)}
@@ -65,7 +71,7 @@ function addCss() { if (!document.getElementById('cbrCss')) document.head.append
 
 /* ---------- the recording ---------- */
 let rec = null;          // { mr, streams, chunks, started, pausedFor, pausedAt, type, ctx }
-let tick = null, bar = null, btn = null;
+let tick = null, bar = null, btn = null, spot = null, resuming = 0;
 const listeners = new Set();
 const notify = () => listeners.forEach(f => { try { f(); } catch (e) { /* ignore */ } });
 
@@ -113,10 +119,11 @@ async function begin(o) {
     tracks.push(dest.stream.getAudioTracks()[0]);
   }
 
+  if (btn) btn.hidden = true;
   if (o.countdown) {
     const ok = await countdown(3, () => screen.getVideoTracks()[0].readyState === 'ended');
-    if (!ok) { stopAll([screen, mic]); if (ctx) ctx.close(); return; }
-  }
+    if (!ok) { stopAll([screen, mic]); if (ctx) ctx.close(); if (btn) btn.hidden = false; return; }
+  } else await new Promise(r => setTimeout(r, 400)); // the button leaves the screen first
 
   const type = pickType();
   const mr = new MediaRecorder(new MediaStream(tracks), Object.assign({ videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 }, type ? { mimeType: type } : {}));
@@ -126,18 +133,25 @@ async function begin(o) {
   screen.getVideoTracks()[0].addEventListener('ended', () => stop()); // the browser's own "Stop sharing" button
   mr.start(1000);
   tick = setInterval(paint, 500);
-  showBar(); notify();
+  PAGE ? showBar() : showSpot(); notify();
 }
 function pause() {
   if (!rec) return;
-  if (rec.mr.state === 'recording') { rec.mr.pause(); rec.pausedAt = Date.now(); }
-  else if (rec.mr.state === 'paused') { rec.mr.resume(); rec.pausedFor += Date.now() - rec.pausedAt; rec.pausedAt = 0; }
+  if (rec.mr.state === 'recording') { rec.mr.pause(); rec.pausedAt = Date.now(); if (!PAGE) showBar(); } // paused first, then the bar appears
+  else if (rec.mr.state === 'paused') {
+    if (!PAGE) { // the bar leaves the screen first, then the recording goes on
+      if (resuming) return; hideBar(); if (btn) btn.hidden = true;
+      const r = rec; resuming = setTimeout(() => { resuming = 0; if (rec === r && r.mr.state === 'paused') { goOn(); showSpot(); } }, 400); return;
+    }
+    goOn();
+  }
   paint(); notify();
 }
+function goOn() { rec.mr.resume(); rec.pausedFor += Date.now() - rec.pausedAt; rec.pausedAt = 0; notify(); }
 function stop() { if (rec && rec.mr.state !== 'inactive') rec.mr.stop(); }
 function finish() {
   const r = rec; rec = null;
-  clearInterval(tick); tick = null;
+  clearInterval(tick); tick = null; clearTimeout(resuming); resuming = 0; hideSpot();
   stopAll(r.streams); if (r.ctx) r.ctx.close();
   hideBar(); notify();
   const blob = new Blob(r.chunks, { type: r.type.split(';')[0] });
@@ -175,7 +189,7 @@ function optionsForm(onStart) {
     err.hidden = true;
     const o = { sound: sound.box.checked, mic: mic.box.checked, countdown: cd.box.checked };
     if (onStart) onStart();
-    try { await begin(o); } catch (e) { err.textContent = e.message; err.hidden = false; if (PAGE) return; message('Recording did not start', e.message); }
+    try { await begin(o); } catch (e) { if (btn && !rec) btn.hidden = false; err.textContent = e.message; err.hidden = false; if (PAGE) return; message('Recording did not start', e.message); }
   } });
   return { nodes: [sound.node, mic.node, cd.node, err, go], go };
 }
@@ -187,6 +201,7 @@ function setup() {
   const card = el('div', { class: 'cbr-card' }, [
     el('h2', { text: 'Record your screen' }),
     el('p', { text: 'Next, the browser asks what to record: the entire screen, one window, or this tab. The video is saved on this computer only.' }),
+    el('p', { class: 'cbr-small', text: 'The buttons are hidden while you record, so they never appear in the video. To pause or stop, click the bottom right corner of the board, or use the browser’s “Stop sharing” button.' }),
     ...f.nodes,
     el('button', { class: 'cbr-btn', type: 'button', text: 'Cancel', onclick: () => close() })
   ]);
@@ -197,9 +212,11 @@ function countdown(n, cancelled) {
   return new Promise(res => {
     const b = el('b'); const box = el('div', { class: 'cbr-count', 'aria-live': 'assertive' }, [b]);
     document.body.appendChild(box);
+    const tip = PAGE ? null : el('div', { id: 'cbrTip', text: 'To stop, click here' }); if (tip) document.body.appendChild(tip);
+    const gone = () => { box.remove(); if (tip) tip.remove(); };
     const step = () => {
-      if (cancelled()) { box.remove(); res(false); return; }
-      if (n === 0) { box.remove(); setTimeout(() => res(true), 120); return; } // let the number leave the screen first
+      if (cancelled()) { gone(); res(false); return; }
+      if (n === 0) { gone(); setTimeout(() => res(true), 400); return; } // let the number and the tip leave the screen first
       b.textContent = n--; setTimeout(step, 1000);
     };
     step();
@@ -246,8 +263,14 @@ function paint() {
   bar.classList.toggle('paused', p);
   bar.querySelector('.p').textContent = p ? '▶ Resume' : '❚❚ Pause';
 }
+function showSpot() { // the invisible place to click while recording
+  if (btn) btn.hidden = true; hideSpot();
+  spot = el('button', { id: 'cbrSpot', type: 'button', 'aria-label': 'Pause or stop the recording', onclick: pause });
+  document.body.appendChild(spot);
+}
+function hideSpot() { if (spot) { spot.remove(); spot = null; } }
 function showBar() {
-  if (btn) btn.hidden = true;
+  if (btn) btn.hidden = true; hideSpot();
   if (bar) bar.remove();
   bar = el('div', { id: 'cbrBar', role: 'toolbar', 'aria-label': 'Recording' }, [
     el('i'), el('span', { class: 't', 'data-i18n-skip': true, 'aria-live': 'off', text: '0:00' }),

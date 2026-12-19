@@ -297,7 +297,7 @@ body.noside #side{transform:translateX(-100%)}
   <div id="shapeOpts" style="margin-top:12px"><h3>Shape fill</h3><div class="seg" id="sfill"></div></div>
 </div>
 <div class="pop" id="erPop" role="dialog" aria-label="Eraser"><h3>Eraser</h3><div class="seg" id="erMode"></div><h3>Size</h3><div class="seg" id="erSize"></div><p style="color:var(--mute);font-size:12.5px;margin:4px 2px 0">The eraser button on your pen uses the same setting.</p></div>
-<div id="radBox" hidden style="position:fixed;z-index:60;background:var(--dock);color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13.5px;width:214px"><div style="margin-bottom:6px;color:var(--mute)">Compass radius</div><div style="display:flex;gap:6px;align-items:center"><input id="radIn" type="number" step="0.1" min="0.2" max="30" inputmode="decimal" style="width:80px;padding:6px 8px;border-radius:8px;border:1px solid #556;background:#fff;color:#111;font-size:15px"> cm <button id="radOk" style="margin-left:auto;padding:6px 12px;border-radius:8px;border:0;background:var(--acc);color:#111;font-weight:600;cursor:pointer">Set</button></div><div style="display:flex;gap:5px;margin-top:8px;flex-wrap:wrap"><button data-rad="2" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">2</button><button data-rad="3" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">3</button><button data-rad="4" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">4</button><button data-rad="5" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">5</button><button data-rad="6" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">6</button><button data-rad="8" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">8</button></div></div>
+<div id="radBox" hidden style="position:fixed;z-index:60;background:var(--dock);color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13.5px;width:214px"><div style="margin-bottom:6px;color:var(--mute)">Compass radius</div><div style="display:flex;gap:6px;align-items:center"><input id="radIn" type="number" step="0.1" min="0.2" max="30" inputmode="decimal" style="width:80px;padding:6px 8px;border-radius:8px;border:1px solid #556;background:#fff;color:#111;font-size:15px"> cm <button id="radOk" style="margin-left:auto;padding:6px 12px;border-radius:8px;border:0;background:var(--acc);color:#111;font-weight:600;cursor:pointer">Set</button></div><div style="display:flex;gap:5px;margin-top:8px;flex-wrap:wrap"><button data-rad="2" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">2</button><button data-rad="3" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">3</button><button data-rad="4" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">4</button><button data-rad="5" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">5</button><button data-rad="6" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">6</button><button data-rad="8" style="padding:3px 8px;border-radius:7px;border:1px solid #556;background:transparent;color:#fff;cursor:pointer">8</button></div><label style="display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid #445;cursor:pointer"><input type="checkbox" id="radR" style="width:18px;height:18px;margin:0;accent-color:var(--acc)"><span>Show the radius</span></label><label style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer"><input type="checkbox" id="radC" style="width:18px;height:18px;margin:0;accent-color:var(--acc)"><span>Show the centre</span></label></div>
 <div class="pop" id="geoPop" role="dialog" aria-label="Construct"><h3>Construct and measure</h3><div class="list" id="geoList"></div><p style="color:var(--mute);font-size:12.5px;margin:8px 4px 0">Click existing points (they snap), or click empty space to make a new labelled point. Esc cancels.</p></div>
 <div class="pop" id="shapePop" role="dialog" aria-label="Shapes"><div class="list" id="shapeList"></div></div>
 <div class="pop" id="insPop" role="dialog" aria-label="Insert"><div class="list">
@@ -343,7 +343,9 @@ body.noside #side{transform:translateX(-100%)}
     <label for="sHold">How long to hold<small>Time the pen must stay still before the shape appears.</small></label><select id="sHold"><option value="500">Half a second</option><option value="1000">1 second</option><option value="2000">2 seconds</option><option value="3000">3 seconds</option></select>
     <label for="sErase">Eraser<small>Stroke eraser removes a whole stroke; point eraser wipes only the part you rub over.</small></label><select id="sErase"><option value="stroke">Stroke eraser</option><option value="part">Point eraser</option></select>
     <label for="sSnap">Snap to points and crossings<small>Segment ends, circle centres and the compass jump onto nearby points.</small></label><input type="checkbox" class="tog" id="sSnap">
-    <label for="sLen">Show lengths and radii<small>Labels in cm on segments and circles.</small></label><input type="checkbox" class="tog" id="sLen">
+    <label for="sLen">Show lengths<small>Labels in cm on segments and sides.</small></label><input type="checkbox" class="tog" id="sLen">
+    <label for="sRad">Show the radius<small>The label “r … cm” on circles, arcs and the compass.</small></label><input type="checkbox" class="tog" id="sRad">
+    <label for="sCen">Show the centre<small>The cross and letter at the centre of circles and arcs.</small></label><input type="checkbox" class="tog" id="sCen">
     <label for="sPen">Pen writes, fingers move and zoom<small>Like OneNote: a stylus draws, one finger pans, two fingers pinch to zoom. Fingers move instruments; two fingers turn them. Your palm is ignored while the pen writes.</small></label><input type="checkbox" class="tog" id="sPen">
     <label for="sPress">Pen pressure<small>Press harder with a stylus for a thicker line.</small></label><input type="checkbox" class="tog" id="sPress">
     <label for="sTitle">Show section name and date<small>Printed at the top of the board and in exports.</small></label><input type="checkbox" class="tog" id="sTitle">
@@ -2632,7 +2634,7 @@ const DEF = () => ({
   v: 3, nbs: [mkNotebook('My notebook')], cn: 0,
   tool: 'pen', pens: [{ color: '#1b2533', w: 3 }, { color: '#1f5fbf', w: 3 }, { color: '#d1342f', w: 3 }, { color: '#178a4c', w: 6 }], pen: 0,
   hl: { color: '#f4d03f', w: 18 }, shape: 'rect', fill: false, textSize: 22, textBold: false, textColor: '#1b2533',
-  snap: true, lengths: true, penOnly: true, pressure: true, inkShape: true, holdMs: 1000, eraseMode: 'stroke', eraseSize: 12, showTitle: false, autoLabel: true, tips: true, pdfScale: 2, side: true,
+  snap: true, lengths: true, penOnly: true, pressure: true, inkShape: true, holdMs: 1000, eraseMode: 'stroke', eraseSize: 12, showTitle: false, autoLabel: true, showR: true, showC: true, tips: true, pdfScale: 2, side: true,
   paperDef: { color: 'white', rule: 'grid10' },
   instQuiet: true, // the board opens with no instruments; teachers add them from Construction tools
   inst: { ruler: { on: false, x: 0, y: 0, ang: 0, placed: false }, compass: { on: false, c: { x: 0, y: 0 }, p: { x: 0, y: 0 }, placed: false }, prot: { on: false, c: { x: 0, y: 0 }, ang: 0, placed: false }, sq: { on: false, x: 0, y: 0, ang: 0, type: 45, placed: false } }
@@ -2748,7 +2750,7 @@ function bbox(o) {
   return { x0: 0, y0: 0, x1: 0, y1: 0 };
 }
 function unionBox(list) { let b = null; for (const o of list) { const q = bbox(o); b = b ? { x0: Math.min(b.x0, q.x0), y0: Math.min(b.y0, q.y0), x1: Math.max(b.x1, q.x1), y1: Math.max(b.y1, q.y1) } : { ...q }; } return b; }
-function objDist(o, w) {
+function objDist(o, w, edge) { // edge: a filled shape counts only on its outline, not inside
   switch (o.t) {
     case 'point': return dist(o.p, w);
     case 'seg': case 'dim': return segDist(w, o.a, o.b);
@@ -2761,11 +2763,27 @@ function objDist(o, w) {
     case 'text': case 'image': case 'wid': { const b = bbox(o); return (w.x >= b.x0 - 3 && w.x <= b.x1 + 3 && w.y >= b.y0 - 3 && w.y <= b.y1 + 3) ? 0 : Infinity; }
     case 'shape': {
       if (o.k === 'arrow' || o.k === 'line') return segDist(w, o.a, o.b);
-      if (o.k === 'ellipse') { const b = box(o), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, rx = Math.max(1, (b.x1 - b.x0) / 2), ry = Math.max(1, (b.y1 - b.y0) / 2), q = Math.hypot((w.x - cx) / rx, (w.y - cy) / ry); if (o.fill && q <= 1) return 0; return Math.abs(q - 1) * Math.min(rx, ry); }
-      const P = shapeVerts(o); if (o.fill && inPoly(w, P)) return 0; let m = Infinity; for (let i = 0; i < P.length; i++) m = Math.min(m, segDist(w, P[i], P[(i + 1) % P.length])); return m;
+      if (o.k === 'ellipse') { const b = box(o), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, rx = Math.max(1, (b.x1 - b.x0) / 2), ry = Math.max(1, (b.y1 - b.y0) / 2), q = Math.hypot((w.x - cx) / rx, (w.y - cy) / ry); if (o.fill && !edge && q <= 1) return 0; return Math.abs(q - 1) * Math.min(rx, ry); }
+      const P = shapeVerts(o); if (o.fill && !edge && inPoly(w, P)) return 0; let m = Infinity; for (let i = 0; i < P.length; i++) m = Math.min(m, segDist(w, P[i], P[(i + 1) % P.length])); return m;
     }
   }
   return Infinity;
+}
+// points along the line that is actually drawn, so a box or lasso selects a shape by its outline and not by the empty space inside it
+function outline(o) {
+  const P = [], edge = (a, b) => { for (let i = 0; i <= 12; i++) P.push(V(a.x + (b.x - a.x) * i / 12, a.y + (b.y - a.y) * i / 12)); };
+  if (o.t === 'circle' || o.t === 'arc') { const a0 = o.t === 'arc' ? o.a0 : 0, sw = o.t === 'arc' ? o.sw : TAU; for (let i = 0; i <= 96; i++) P.push(add(o.c, mul(dirv(a0 + sw * i / 96), o.r))); return P; }
+  if (o.t === 'seg' || o.t === 'shape' && (o.k === 'line' || o.k === 'arrow')) { edge(o.a, o.b); return P; }
+  if (o.t === 'shape' && o.k === 'ellipse') { const b = box(o), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2; for (let i = 0; i <= 96; i++) { const d = dirv(TAU * i / 96); P.push(V(cx + d.x * (b.x1 - b.x0) / 2, cy + d.y * (b.y1 - b.y0) / 2)); } return P; }
+  if (o.t === 'shape') { const v = shapeVerts(o); for (let i = 0; i < v.length; i++) edge(v[i], v[(i + 1) % v.length]); return P; }
+  if (o.t === 'poly') { for (let i = 0; i < o.pts.length - (o.closed ? 0 : 1); i++) edge(o.pts[i], o.pts[(i + 1) % o.pts.length]); return P.length ? P : o.pts; }
+  if (o.t === 'stroke') return o.pts;
+  return null;
+}
+function segInBox(a, b, r) { // does the segment a–b touch the rectangle r?
+  let t0 = 0, t1 = 1; const dx = b.x - a.x, dy = b.y - a.y;
+  for (const [p, q] of [[-dx, a.x - r.x0], [dx, r.x1 - a.x], [-dy, a.y - r.y0], [dy, r.y1 - a.y]]) { if (p === 0) { if (q < 0) return false; continue; } const t = q / p; if (p < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); if (t0 > t1) return false; }
+  return true;
 }
 function eachPoint(o, f) { if (o.v) f(o.v); if (o.p) f(o.p); if (o.a) f(o.a); if (o.b) f(o.b); if (o.c) f(o.c); if (o.pts) o.pts.forEach(f); if (o.t === 'image') { const q = f({ x: o.x, y: o.y }); if (q) { o.x = q.x; o.y = q.y; } } }
 function moveObj(o, d) { if (o.t === 'image') { o.x += d.x; o.y += d.y; return; } eachPoint(o, p => { p.x += d.x; p.y += d.y; }); }
@@ -2870,7 +2888,7 @@ const prot = {
 };
 const CLEG = 3.6 * CM;
 const comp = {
-  hinge() { const k = I().compass, d = dist(k.c, k.p), L = Math.max(CLEG, d / 2 + 0.5 * CM), m = mul(add(k.c, k.p), 0.5); let n = d > 1e-6 ? V(-(k.p.y - k.c.y) / d, (k.p.x - k.c.x) / d) : V(0, -1); if (n.y > 0) n = mul(n, -1); return { h: add(m, mul(n, Math.sqrt(Math.max(0, L * L - d * d / 4)))), n }; },
+  hinge() { const k = I().compass, d = dist(k.c, k.p), L = Math.max(CLEG, d / 2 + 0.5 * CM), m = mul(add(k.c, k.p), 0.5); let n = V(0, -1); if (d > 1e-6) { const q = V(-(k.p.y - k.c.y) / d, (k.p.x - k.c.x) / d); if (!k.side) k.side = q.y > 0 ? -1 : 1; n = mul(q, k.side); } /* the handle keeps its side of the legs, so the compass turns as one piece and never flips over */ return { h: add(m, mul(n, Math.sqrt(Math.max(0, L * L - d * d / 4)))), n }; },
   knob() { const { h, n } = this.hinge(); return add(h, mul(n, 0.95 * CM)); },
   tab() { const k = I().compass, { h } = this.hinge(); return add(h, mul(sub(k.p, h), 0.42)); },
   grip() { const { h } = this.hinge(), k = I().compass, u = dist(k.c, k.p) > 1e-6 ? unit(sub(k.c, k.p)) : V(-1, 0); return add(h, mul(u, 1.15 * CM)); }, // move the whole compass
@@ -2913,16 +2931,17 @@ function centerW() { return toW(V(boardW() / 2, boardH() / 2)); }
 function placeInstruments(force) {
   const c = centerW(), r = I().ruler, k = I().compass, p = I().prot, s = I().sq;
   if (force || !r.placed) { r.x = Math.max(toW(V(16, 0)).x + RM0, c.x - 15 * CM); r.y = c.y + 4 * CM; r.ang = 0; r.placed = true; }
-  if (force || !k.placed) { k.c = add(c, V(-2 * CM, -1.5 * CM)); k.p = add(k.c, V(4 * CM, 0)); k.placed = true; }
+  if (force || !k.placed) { k.c = add(c, V(-2 * CM, -1.5 * CM)); k.p = add(k.c, V(4 * CM, 0)); k.side = 0; k.placed = true; }
   if (force || !p.placed) { p.c = add(c, V(0, 1 * CM)); p.ang = 0; p.placed = true; }
   if (force || !s.placed) { s.x = c.x - 3 * CM; s.y = c.y + 4 * CM; s.ang = 0; s.placed = true; }
 }
 
 /* ---------------- picking ---------------- */
 function isLocked(o) { return o.locked || (o.t === 'wid' && o.k === 'lcard' && !st.cardsFree); } // lesson cards stay put unless the teacher unlocks them
-function pick(w, includeLocked) {
+const hidden = o => o.t === 'point' && o.mark === 'x' && st.showC === false; // a centre mark while "Show the centre" is off
+function pick(w, includeLocked, inside) { // shapes are picked on their outline; inside = true also takes the middle of a filled one
   const tol = 10 / view.s; let best = null, bd = tol; const A = objs();
-  for (let i = A.length - 1; i >= 0; i--) { const o = A[i]; if (isLocked(o) && !includeLocked) continue; const d = objDist(o, w) - (o.w || 0) / 2; if (d < bd) { bd = d; best = o; if (d <= 0 && (o.t === 'image' || o.t === 'text')) break; } }
+  for (let i = A.length - 1; i >= 0; i--) { const o = A[i]; if (isLocked(o) && !includeLocked || hidden(o)) continue; const d = objDist(o, w, !inside) - (o.w || 0) / 2; if (d < bd) { bd = d; best = o; if (d <= 0 && (o.t === 'image' || o.t === 'text')) break; } }
   return best;
 }
 function nextLabel() {
@@ -3048,6 +3067,7 @@ function drawObj(c, o, s, dark) {
     case 'circle': c.beginPath(); c.arc(o.c.x, o.c.y, o.r, 0, TAU); c.stroke(); break;
     case 'arc': c.beginPath(); c.arc(o.c.x, o.c.y, o.r, o.a0, o.a0 + o.sw, o.sw < 0); c.stroke(); break;
     case 'point':
+      if (hidden(o)) break;
       if (o.mark === 'x') { const q = 4.5 / s; c.lineWidth = 2 / s; c.beginPath(); c.moveTo(o.p.x - q, o.p.y - q); c.lineTo(o.p.x + q, o.p.y + q); c.moveTo(o.p.x + q, o.p.y - q); c.lineTo(o.p.x - q, o.p.y + q); c.stroke(); }
       else { c.beginPath(); c.arc(o.p.x, o.p.y, 3.6 / s, 0, TAU); c.fill(); }
       if (o.label) { c.font = `600 ${16 / s}px "Inter Tight","Segoe UI",sans-serif`; c.textBaseline = 'bottom'; c.fillText(o.label, o.p.x + 6 / s, o.p.y - 4 / s); }
@@ -3072,7 +3092,7 @@ function drawObj(c, o, s, dark) {
     }
   }
   c.restore();
-  if (st.lengths && (o.t === 'seg' || o.t === 'circle' || o.t === 'arc')) measureLabel(c, o, s);
+  if (o.t === 'seg' ? st.lengths : (o.t === 'circle' || o.t === 'arc') && st.showR !== false) measureLabel(c, o, s);
   if (st.lengths && o.t === 'poly' && !o.star) { const P = o.pts; for (let i = 0; i < P.length - (o.closed ? 0 : 1); i++) measureLabel(c, { t: 'seg', a: P[i], b: P[(i + 1) % P.length] }, s); }
 }
 function tag(c, s, p, text, bg) {
@@ -3116,7 +3136,7 @@ const RP = {
   },
   // only: the selected things. Then just they are rebuilt, in the order they were made, and the rest of the page stays faintly in view.
   open(only) {
-    const pg = page(), want = only && only.length ? new Set(only) : null, all = pg.objs.filter(o => !(o.t === 'image' && o.locked));
+    const pg = page(), want = only && only.length ? new Set(only) : null, all = pg.objs.filter(o => !(o.t === 'image' && o.locked) && !hidden(o));
     this.list = want ? all.filter(o => want.has(o)) : all; this.rest = want ? all.filter(o => !want.has(o)) : [];
     if (!this.list.length) { hint(want ? 'This cannot be replayed. Select drawings, lines or shapes first.' : 'Nothing to replay on this section yet.', 2600, true); return; }
     this.keepSel = want ? [...this.list] : null;
@@ -3180,7 +3200,7 @@ const RP = {
     };
     if (o.t === 'circle' || o.t === 'arc') {
       const a0 = o.t === 'circle' ? -Math.PI / 2 : o.a0, sw = o.t === 'circle' ? TAU : o.sw, th = a0 + sw * f;
-      T.compass = Object.assign({}, base.compass, { on: true, c: V(o.c.x, o.c.y), p: V(o.c.x + o.r * Math.cos(th), o.c.y + o.r * Math.sin(th)) });
+      T.compass = Object.assign({}, base.compass, { on: true, side: o.t === 'arc' && Math.cos(a0 + sw / 2) < 0 ? -1 : 1, c: V(o.c.x, o.c.y), p: V(o.c.x + o.r * Math.cos(th), o.c.y + o.r * Math.sin(th)) });
       return T;
     }
     if (o.t === 'seg') return edge(o.a, o.b, o.by);
@@ -3253,7 +3273,7 @@ function draw() {
     ctx.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * view.x, dpr * view.y); drawObj(ctx, preview, view.s, isDark(page().paper.color)); return;
   }
   const s = view.s, dark = isDark(page().paper.color);
-  const instMoving = drag && ['imove', 'irot', 'cpencil', 'cneedle', 'cradius', 'arc', 'cmove', 'cturn'].includes(drag.kind) || tdrag && ['inst', 'inst2', 'radius', 'cturn'].includes(tdrag.kind);
+  const instMoving = arcRun || drag && ['imove', 'irot', 'cpencil', 'cneedle', 'cradius', 'arc', 'cmove', 'cturn'].includes(drag.kind) || tdrag && ['inst', 'inst2', 'radius', 'cturn'].includes(tdrag.kind);
   if (!instMoving) instBase = null;
   if (instMoving && instBase && instBase.width === cv.width && instBase.height === cv.height && instBase.vx === view.x && instBase.vy === view.y && instBase.vs === view.s) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(instBase, 0, 0); ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * view.x, dpr * view.y);
@@ -3296,6 +3316,7 @@ function drawSelection(s) {
   ctx.save();
   for (const o of sel) { // a soft orange glow that follows the object's own edges, with the object redrawn on top
     if (o.t === 'text' || o.t === 'image' || o.t === 'wid') { const q = bbox(o); ctx.strokeStyle = '#f2a93b'; ctx.lineWidth = 2 / s; ctx.strokeRect(q.x0, q.y0, q.x1 - q.x0, q.y1 - q.y0); continue; }
+    if (hidden(o)) continue;
     if (o.t === 'point') { ctx.strokeStyle = '#f2a93b'; ctx.lineWidth = 3 / s; ctx.beginPath(); ctx.arc(o.p.x, o.p.y, 8 / s, 0, TAU); ctx.stroke(); continue; }
     const g = JSON.parse(JSON.stringify(o)); g.color = '#f2a93b'; g.w = (o.w || 2) + 8 / s; g.fill = false; delete g.hl; delete g.pr; delete g.par; delete g.eq;
     ctx.save(); ctx.globalAlpha = 0.5; if (g.t === 'angle' || g.t === 'dim') { ctx.strokeStyle = '#f2a93b'; ctx.lineWidth = 8 / s; ctx.beginPath(); if (g.t === 'dim') { ctx.moveTo(g.a.x, g.a.y); ctx.lineTo(g.b.x, g.b.y); } else ctx.arc(g.v.x, g.v.y, 0.9 * CM, 0, TAU); ctx.stroke(); } else drawObj(ctx, g, s, false); ctx.restore();
@@ -3422,7 +3443,7 @@ function drawCompass(c, s) {
     const t = comp.turn(); bub(t, '#27ae60'); const rr = R0 * 0.55; c.beginPath(); c.arc(t.x, t.y, rr, -Math.PI * 0.9, Math.PI * 0.55); c.stroke();
     const ea = Math.PI * 0.55, ex = t.x + rr * Math.cos(ea), ey = t.y + rr * Math.sin(ea); c.beginPath(); c.moveTo(ex + hd * 1.2, ey - hd * 0.2); c.lineTo(ex, ey); c.lineTo(ex + hd * 0.2, ey - hd * 1.3); c.stroke(); }
   c.restore();
-  const r = dist(k.c, k.p); if (r * s > 20) tag(c, s, add(mul(add(k.c, k.p), 0.5), V(0, 16 / s)), 'r ' + fmtCm(r), 'rgba(30,39,49,.75)');
+  const r = dist(k.c, k.p); if (st.showR !== false && r * s > 20) tag(c, s, add(mul(add(k.c, k.p), 0.5), V(0, 16 / s)), 'r ' + fmtCm(r), 'rgba(30,39,49,.75)');
 }
 
 /* ---------------- pens ---------------- */
@@ -3430,11 +3451,23 @@ const curPen = () => st.tool === 'hl' ? st.hl : st.pens[st.pen] || st.pens[0];
 const inkStyle = () => ({ color: curPen().color, w: curPen().w });
 
 /* moving a selection also carries the points it was drawn through (a line's two points, a circle's centre, a polygon's corners) */
+const CTOL = 0.75;
+function centreOf(o) { if (o.t === 'circle' || o.t === 'arc') return o.c; if (o.t === 'shape' && o.k === 'ellipse') return mul(add(o.a, o.b), 0.5); return null; }
+function centreMarks(list) { // the centre marks that belong to the circles and arcs in the list
+  const C = list.map(centreOf).filter(Boolean);
+  return C.length ? objs().filter(o => o.t === 'point' && o.mark === 'x' && !o.locked && !list.includes(o) && C.some(c => dist(c, o.p) < CTOL)) : [];
+}
+const withCentres = list => [...list, ...centreMarks(list)];
+function loneCentres(gone) { // centre marks to delete together with these circles: the ones nothing else uses
+  const left = objs().filter(o => !gone.includes(o) && o.t !== 'point' && o.t !== 'stroke' && o.t !== 'image');
+  return centreMarks(gone).filter(m => !left.some(o => { let used = false; const c = centreOf(o); if (c && dist(c, m.p) < CTOL) return true; eachPoint(o, q => { if (dist(q, m.p) < CTOL) used = true; }); return used; }));
+}
 function moveTargets() {
-  const pts = new Set(), imgs = [], anchors = [];
-  for (const o of sel) { if (o.t === 'image') { imgs.push(o); continue; } eachPoint(o, q => { pts.add(q); anchors.push({ x: q.x, y: q.y }); }); }
-  const tol = 0.75;
-  for (const o of objs()) if (o.t === 'point' && !sel.includes(o) && !pts.has(o.p) && anchors.some(a => dist(a, o.p) < tol)) pts.add(o.p);
+  const pts = new Set(), imgs = [], anchors = [], list = [...sel];
+  for (const m of sel) if (m.t === 'point' && m.mark === 'x') for (const o of objs()) if ((o.t === 'circle' || o.t === 'arc') && !isLocked(o) && !list.includes(o) && dist(o.c, m.p) < CTOL) list.push(o); // dragging the centre moves its circle
+  for (const m of centreMarks(list)) list.push(m);
+  for (const o of list) { if (o.t === 'image') { imgs.push(o); continue; } eachPoint(o, q => { pts.add(q); anchors.push({ x: q.x, y: q.y }); }); }
+  for (const o of objs()) if (o.t === 'point' && !pts.has(o.p) && anchors.some(a => dist(a, o.p) < CTOL)) pts.add(o.p);
   return { pts: [...pts], imgs };
 }
 
@@ -3449,15 +3482,51 @@ function openRadiusBox() {
   const bx = $('radBox'), inp = $('radIn'), sp = toS(comp.tab()), r = cv.getBoundingClientRect();
   inp.value = (Math.round(dist(I().compass.c, I().compass.p) / CM * 10) / 10).toFixed(1);
   bx.style.left = Math.max(8, Math.min(innerWidth - 230, r.left + sp.x - 100)) + 'px'; bx.style.top = Math.max(8, r.top + sp.y + 26) + 'px';
+  $('radR').checked = st.showR !== false; $('radC').checked = st.showC !== false;
   bx.hidden = false; setTimeout(() => { inp.focus(); inp.select(); }, 30);
 }
+function setShow(key, on) { // "Show the radius" and "Show the centre"
+  st[key] = on;
+  if (key === 'showC' && on) for (const o of objs()) if (o.hc) { delete o.hc; if (st.autoLabel && !o.label) o.label = nextLabel(); } // circles drawn while centres were hidden get their letter now
+  if (!on) sel = sel.filter(o => !hidden(o));
+}
+[['radR', 'showR'], ['radC', 'showC']].forEach(([id, key]) => $(id).addEventListener('change', e => { setShow(key, e.target.checked); changed(); }));
 function applyRadius() { const v = parseFloat(String($('radIn').value).replace(',', '.')); $('radBox').hidden = true; if (v > 0) { setRadius(v * CM); save(); draw(); hint('Compass opened to ' + v.toFixed(1) + ' cm.', 2000, true); } }
 $('radOk').addEventListener('click', applyRadius);
 $('radIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') applyRadius(); if (e.key === 'Escape') $('radBox').hidden = true; });
 document.querySelectorAll('[data-rad]').forEach(b => b.addEventListener('click', () => { $('radIn').value = b.dataset.rad; applyRadius(); }));
 function centreMark(c) { // every circle or arc drawn gets its centre marked (unless a point is already there)
   if (objs().some(o => o.t === 'point' && dist(o.p, c) < 0.5)) return null;
-  return { t: 'point', p: V(c.x, c.y), mark: 'x', label: st.autoLabel ? nextLabel() : '', color: st.pens[st.pen].color };
+  const m = { t: 'point', p: V(c.x, c.y), mark: 'x', label: st.autoLabel && st.showC !== false ? nextLabel() : '', color: st.pens[st.pen].color };
+  if (st.showC === false) m.hc = 1; // kept but not shown, so the circle can still be moved and snapped by its centre
+  return m;
+}
+/* ---------------- drawing with the compass ----------------
+   The hand sets how far to turn; the compass follows it smoothly and never faster than
+   a real one could be turned. When the hand lets go it finishes the last bit and stops. */
+let arcRun = null; // { pv: the arc being drawn, want: how far the hand has turned, full, ended, at, page }
+const ARC_SPEED = 5.5; // radians a second: a full circle takes at least about 1.1 seconds
+function arcStart(pv, w) { arcRun = { pv, want: 0, last: angOf(w, pv.c), full: false, ended: false, at: performance.now(), page: page().id }; requestAnimationFrame(arcStep); }
+function arcTurn(w) {
+  const A = arcRun; if (!A || A.ended || A.full) return;
+  if (dist(w, A.pv.c) < 0.6 * CM) return; // right on the needle the direction means nothing
+  const a = angOf(w, A.pv.c); let d = a - A.last; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
+  A.last = a; A.want += d; if (Math.abs(A.want) >= TAU - 0.05) { A.want = Math.sign(A.want) * TAU; A.full = true; } // once round: the circle is complete and stays complete
+}
+function arcPlace(sw) { const A = arcRun, k = I().compass; A.pv.sw = sw; k.c = { ...A.pv.c }; k.p = add(k.c, mul(dirv(A.pv.a0 + sw), A.pv.r)); }
+function arcStep(now) {
+  const A = arcRun; if (!A) return;
+  if (preview !== A.pv || page().id !== A.page) { arcRun = null; return; } // cancelled with Esc, or another section was opened
+  const dt = Math.max(0, Math.min(50, now - A.at)), gap = A.want - A.pv.sw, most = ARC_SPEED * dt / 1000; A.at = now;
+  if (Math.abs(gap) > 1e-5) { const d = Math.abs(gap) < 0.004 ? gap : gap * (1 - Math.exp(-dt / 80)); arcPlace(A.pv.sw + Math.max(-most, Math.min(most, d))); draw(); }
+  if (A.ended && Math.abs(A.want - A.pv.sw) < 1e-4) { arcFinish(); return; }
+  requestAnimationFrame(arcStep);
+}
+function arcFinish() {
+  const A = arcRun; if (!A) return; if (preview !== A.pv || page().id !== A.page) { arcRun = null; return; }
+  arcPlace(A.want); const pv = A.pv; arcRun = null; preview = null;
+  if (Math.abs(pv.sw) > 0.02) { commit(); const cm = centreMark(pv.c); if (cm) objs().push(cm); objs().push(Math.abs(pv.sw) >= TAU - 0.02 ? { t: 'circle', c: pv.c, r: pv.r, color: pv.color, w: pv.w } : pv); }
+  changed();
 }
 
 /* ---------------- construction tools (GeoGebra style) ---------------- */
@@ -3520,7 +3589,7 @@ function geoClick(w) {
     commit(); const key = k === 'parmark' ? 'par' : 'eq'; L.o[key] = ((L.o[key] || 0) + 1) % 4; if (!L.o[key]) delete L.o[key]; changed(); return;
   }
   if (k === 'area') {
-    const o = pick(w); const r = o && areaOf(o); if (!r) { hint('Click a polygon, rectangle, triangle, other shape or circle.', 2500, true); return; }
+    const o = pick(w) || pick(w, false, true); const r = o && areaOf(o); if (!r) { hint('Click a polygon, rectangle, triangle, other shape or circle.', 2500, true); return; }
     const b = bbox(o); geoAdd([{ t: 'text', p: V((b.x0 + b.x1) / 2 - 2 * CM, (b.y0 + b.y1) / 2 - 0.4 * CM), s: `Area = ${r.a.toFixed(2)} cm²\nPerimeter = ${r.p.toFixed(2)} cm`, color: st.textColor, size: 16, bold: false }]); return;
   }
   if (k === 'inter') {
@@ -3870,7 +3939,7 @@ function touchUp(e) {
 }
 const touchIsGesture = e => e.pointerType === 'touch' && (st.penOnly ? st.tool !== 'select' || touches.size > 0 : st.tool === 'hand' || touches.size > 0);
 
-cv.addEventListener('pointerdown', e => { stopGlide();
+cv.addEventListener('pointerdown', e => { stopGlide(); $('radBox').hidden = true; if (arcRun && arcRun.ended) arcFinish();
   if (VIEW) { st.tool = 'hand'; sel = []; } // a shared board can be moved and zoomed, not changed
   try { cv.setPointerCapture(e.pointerId); } catch (_) { /* pointer already gone */ } closePops(); closeCtx();
   if (e.pointerType === 'touch' && palm()) return; // palm resting while the pen writes
@@ -3893,7 +3962,7 @@ cv.addEventListener('pointerdown', e => { stopGlide();
     else if (e.pointerType === 'touch' && touches.size === 0) { const b = selBox(), m = 8 / s0; if (b && w0.x >= b.x0 - m && w0.x <= b.x1 + m && w0.y >= b.y0 - m && w0.y <= b.y1 + m && !hitInst(w0)) hit = { kind: 'move' }; }
     if (hit) {
       pointers.set(e.pointerId, spos(e)); if (e.pointerType === 'pen') { penBusy = true; penLast = Date.now(); }
-      commit(); drag = hit.kind === 'wgrab' ? { kind: 'wgrab', h: hit.h, start: w0, moved: false } : hit.kind === 'move' ? { kind: 'move', last: w0, moved: false } : { kind: 'scale', anchor: hit.h.anchor, h0: hit.h.p, axis: hit.h.axis, d0: dist(hit.h.anchor, hit.h.p), orig: sel.map(o => JSON.stringify(o)) };
+      commit(); drag = hit.kind === 'wgrab' ? { kind: 'wgrab', h: hit.h, start: w0, moved: false } : hit.kind === 'move' ? { kind: 'move', last: w0, moved: false } : { kind: 'scale', anchor: hit.h.anchor, h0: hit.h.p, axis: hit.h.axis, d0: dist(hit.h.anchor, hit.h.p), set: withCentres(sel), orig: withCentres(sel).map(o => JSON.stringify(o)) };
       cv.style.cursor = 'grabbing'; return;
     }
   }
@@ -3915,7 +3984,7 @@ cv.addEventListener('pointerdown', e => { stopGlide();
   if (e.button === 1 || (e.button === 2 && !isPen) || tool === 'hand' || spaceDown) { drag = { kind: 'pan', sp, view: { ...view } }; cv.style.cursor = 'grabbing'; return; }
   if (tool === 'laser') { drag = { kind: 'laser' }; laserAdd(toW(sp), true); return; } // laser pointer: a glowing red trail that fades, nothing is kept
   if (tool === 'point') { const pa = prot.angleAt(w); if (pa) { addPoint(pa.p); return; } }
-  if (tool === 'select' && sel.length) { const s = view.s; for (const h of selHandles()) if (Math.abs(w.x - h.p.x) < 10 / s && Math.abs(w.y - h.p.y) < 10 / s) { commit(); drag = { kind: 'scale', anchor: h.anchor, h0: h.p, axis: h.axis, d0: dist(h.anchor, h.p), orig: sel.map(o => JSON.stringify(o)) }; return; } }
+  if (tool === 'select' && sel.length) { const s = view.s; for (const h of selHandles()) if (Math.abs(w.x - h.p.x) < 10 / s && Math.abs(w.y - h.p.y) < 10 / s) { commit(); drag = { kind: 'scale', anchor: h.anchor, h0: h.p, axis: h.axis, d0: dist(h.anchor, h.p), set: withCentres(sel), orig: withCentres(sel).map(o => JSON.stringify(o)) }; return; } }
   const startSnap = ['seg', 'circle', 'point', 'shape', 'geo'].includes(tool) ? snap(w) : null;
   let ih = hitInst(w);
   if (ih && startSnap && startSnap.hit && ih.inst !== 'compass' && ih.kind === 'move') ih = null;
@@ -3923,7 +3992,7 @@ cv.addEventListener('pointerdown', e => { stopGlide();
   // knobs and compass parts first
   if (ih && (ih.kind === 'rotate' || ih.inst === 'compass')) {
     if (ih.inst === 'compass') {
-      if (ih.kind === 'draw') { const r = dist(k.compass.c, k.compass.p); if (r < 2) { hint('Open the compass first: drag its pencil tip.', 2600, true); return; } drag = { kind: 'arc', last: angOf(k.compass.p, k.compass.c) }; preview = { t: 'arc', c: { ...k.compass.c }, r, a0: drag.last, sw: 0, color: st.pens[st.pen].color, w: st.pens[st.pen].w }; return; }
+      if (ih.kind === 'draw') { const r = dist(k.compass.c, k.compass.p); if (r < 2) { hint('Open the compass first: drag its pencil tip.', 2600, true); return; } drag = { kind: 'arc' }; preview = { t: 'arc', c: { ...k.compass.c }, r, a0: angOf(k.compass.p, k.compass.c), sw: 0, color: st.pens[st.pen].color, w: st.pens[st.pen].w }; arcStart(preview, w); return; }
       if (ih.kind === 'radius') { drag = { kind: 'cradius', start: w, r0: dist(k.compass.c, k.compass.p), u: compassDir(), moved: false }; return; }
       if (ih.kind === 'pencil') { drag = { kind: 'cpencil' }; return; }
       if (ih.kind === 'cmove') { drag = { kind: 'cmove', start: w, c0: { ...k.compass.c }, p0: { ...k.compass.p } }; return; }
@@ -4000,7 +4069,7 @@ cv.addEventListener('pointermove', e => {
       else if (drag.axis === 'y') { kx = 1; ky = Math.max(0.05, fy); }
       else if (e.shiftKey) { kx = Math.max(0.05, fx); ky = Math.max(0.05, fy); } // Shift on a corner: stretch freely
       else kx = ky = Math.max(0.05, dist(A, w) / (drag.d0 || 1));
-      sel.forEach((o, i) => { const fresh = JSON.parse(drag.orig[i]); for (const key of Object.keys(o)) delete o[key]; Object.assign(o, fresh); scaleObj(o, A, kx, ky); });
+      drag.set.forEach((o, i) => { const fresh = JSON.parse(drag.orig[i]); for (const key of Object.keys(o)) delete o[key]; Object.assign(o, fresh); scaleObj(o, A, kx, ky); });
       ver++; readout = { p: add(w, V(0, -24 / view.s)), text: kx === ky ? Math.round(kx * 100) + '%' : Math.round(kx * 100) + '% × ' + Math.round(ky * 100) + '%' }; break;
     }
     case 'imove': placeInst(drag.inst, drag.snapshot, 0, V(0, 0), sub(w, drag.start)); break;
@@ -4015,7 +4084,7 @@ cv.addEventListener('pointermove', e => {
     case 'cmove': { const d = sub(w, drag.start); k.compass.c = add(drag.c0, d); k.compass.p = add(drag.p0, d); break; }
     case 'cturn': { const a = drag.b0 + angOf(w, k.compass.c) - drag.a0; k.compass.p = add(k.compass.c, V(drag.r * Math.cos(a), drag.r * Math.sin(a))); break; }
     case 'cneedle': { const s = snap(w); k.compass.c = s.p; k.compass.p = add(s.p, drag.off); if (s.hit) snapMark = s.p; break; }
-    case 'arc': { const c = k.compass.c, a = angOf(w, c); let d = a - drag.last; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; preview.sw = Math.max(-TAU, Math.min(TAU, preview.sw + d)); drag.last = a; k.compass.p = add(c, mul(dirv(preview.a0 + preview.sw), preview.r)); break; }
+    case 'arc': arcTurn(w); return; // arcStep moves the compass
     case 'snapline': { const s2 = snap(w); preview.b = s2.p; if (s2.hit) snapMark = s2.p; readout = { p: add(preview.b, V(0, -22 / view.s)), text: fmtCm(dist(preview.a, preview.b)) + ' · ' + degText(angOf(preview.b, preview.a)) }; break; }
     case 'snapped': break;
     case 'lasso': { const L = drag.pts, last = L[L.length - 1]; if (dist(last, w) * view.s > 3) L.push(w); break; }
@@ -4037,21 +4106,22 @@ function endDrag(e) {
     case 'circ': if (preview.r * view.s > 3) { commit(); const cm = centreMark(preview.c); if (cm) objs().push(cm); objs().push(preview); } break;
     case 'shape': if (dist(preview.a, preview.b) * view.s > 4) { commit(); objs().push(preview); } break;
     case 'cradius': if (!d.moved) openRadiusBox(); else save(); break;
-    case 'arc': if (Math.abs(preview.sw) > 0.02) { commit(); const cm = centreMark(preview.c); if (cm) objs().push(cm); objs().push(Math.abs(preview.sw) >= TAU - 0.02 ? { t: 'circle', c: preview.c, r: preview.r, color: preview.color, w: preview.w } : preview); } break;
+    case 'arc': if (arcRun) { arcRun.ended = true; return; } break; // the compass catches up with the hand, then arcFinish adds the arc or circle
     case 'erase': eraserRing = null; if (!d.any) U.pop(); break;
     case 'wgrab': if (d.h.up) d.h.up(d.moved); ver++; save(); if (window.LIB) LIB.refresh(); break;
     case 'move': if (!d.moved) { if (sel.length === 1 && sel[0].t === 'wid' && window.LIB && LIB.tapWidget(sel[0], d.last)) break; U.pop(); } break;
     case 'lasso': {
       const L = d.pts;
       if (L.length > 2) {
-        const hit = objs().filter(o => { if (isLocked(o)) return false; const q = bbox(o); if (inPoly(V((q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2), L)) return true; if (o.pts) { const n = o.pts.filter(p => inPoly(p, L)).length; return n > o.pts.length / 2; } return false; });
+        const hit = objs().filter(o => { if (isLocked(o) || hidden(o)) return false; const P = outline(o); if (P) return P.filter(p => inPoly(p, L)).length > P.length / 2; const q = bbox(o); return inPoly(V((q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2), L); });
         sel = hit; if (hit.length) hint(hit.length + ' selected. Press the barrel button on it to move it, or use the bar above it.', 2600);
       }
       break;
     }
     case 'marquee': {
       const a = marquee.a, b = marquee.b, r = { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) };
-      const hit = objs().filter(o => { if (isLocked(o)) return false; const q = bbox(o); return q.x0 < r.x1 && q.x1 > r.x0 && q.y0 < r.y1 && q.y1 > r.y0; });
+      const click = (r.x1 - r.x0) * view.s < 4 && (r.y1 - r.y0) * view.s < 4; // a click on an empty place (also the empty middle of a shape) selects nothing
+      const hit = click ? [] : objs().filter(o => { if (isLocked(o) || hidden(o)) return false; const P = outline(o); if (P) return P.some((p, i) => segInBox(p, P[i + 1] || p, r)); const q = bbox(o); return q.x0 < r.x1 && q.x1 > r.x0 && q.y0 < r.y1 && q.y1 > r.y0; });
       sel = d.add ? [...new Set([...sel, ...hit])] : hit; marquee = null; break;
     }
   }
@@ -4064,7 +4134,7 @@ cv.addEventListener('contextmenu', e => {
   if (!o) return;
   const A = objs();
   const many = sheetOf(o).length > 1;
-  const items = o.locked ? [['Make movable (remove from background)', () => { commit(); delete o.locked; st.tool = 'select'; sel = [o]; changed(); }]].concat(many ? [['Make the whole worksheet movable', () => fixSheet(sheetOf(o), false)]] : [], [['Worksheets in this section…', openSheets]]) :[['Select', () => { st.tool = 'select'; sel = [o]; changed(); }], ['Set as background (fixed)', () => { commit(); o.locked = true; A.splice(A.indexOf(o), 1); A.unshift(o); sel = sel.filter(x => x !== o); changed(); }], ['Bring to front', () => { commit(); A.splice(A.indexOf(o), 1); A.push(o); changed(); }], ['Delete', () => { commit(); A.splice(A.indexOf(o), 1); sel = sel.filter(x => x !== o); changed(); }, 'danger']];
+  const items = o.locked ? [['Make movable (remove from background)', () => { commit(); delete o.locked; st.tool = 'select'; sel = [o]; changed(); }]].concat(many ? [['Make the whole worksheet movable', () => fixSheet(sheetOf(o), false)]] : [], [['Worksheets in this section…', openSheets]]) :[['Select', () => { st.tool = 'select'; sel = [o]; changed(); }], ['Set as background (fixed)', () => { commit(); o.locked = true; A.splice(A.indexOf(o), 1); A.unshift(o); sel = sel.filter(x => x !== o); changed(); }], ['Bring to front', () => { commit(); A.splice(A.indexOf(o), 1); A.push(o); changed(); }], ['Delete', () => { commit(); const gone = [o, ...loneCentres([o])]; gone.forEach(x => A.splice(A.indexOf(x), 1)); sel = sel.filter(x => !gone.includes(x)); changed(); }, 'danger']];
   openCtx(e.clientX, e.clientY, items);
 });
 cv.addEventListener('dblclick', e => {
@@ -4087,14 +4157,15 @@ function fitView() {
 let eraserRing = null;
 function eraseAt(w, d) {
   const A = objs(), r = (st.eraseMode === 'part' ? st.eraseSize : Math.max(10, st.eraseSize)) / view.s;
-  eraserRing = { p: w, r };
+  eraserRing = { p: w, r }; const gone = [];
   for (let i = A.length - 1; i >= 0; i--) {
-    const o = A[i]; if (o.locked || o.t === 'image') continue; // pictures and PDF pages are never rubbed out: select one and delete it
+    const o = A[i]; if (o.locked || o.t === 'image' || hidden(o)) continue; // pictures and PDF pages are never rubbed out: select one and delete it
     if (objDist(o, w) - (o.w || 0) / 2 >= r) continue;
-    if (st.eraseMode !== 'part' || !['stroke', 'seg', 'circle', 'arc', 'poly', 'shape'].includes(o.t)) { sel = sel.filter(x => x !== o); A.splice(i, 1); d.any = true; ver++; continue; }
+    if (st.eraseMode !== 'part' || !['stroke', 'seg', 'circle', 'arc', 'poly', 'shape'].includes(o.t)) { sel = sel.filter(x => x !== o); A.splice(i, 1); gone.push(o); d.any = true; ver++; continue; }
     const pieces = cutAway(o, w, r + (o.w || 0) / 2);
-    if (pieces) { A.splice(i, 1, ...pieces); sel = sel.filter(x => x !== o); d.any = true; ver++; }
+    if (pieces) { A.splice(i, 1, ...pieces); if (!pieces.length) gone.push(o); sel = sel.filter(x => x !== o); d.any = true; ver++; }
   }
+  if (gone.length && st.showC === false) for (const m of loneCentres(gone)) A.splice(A.indexOf(m), 1); // no invisible centre is left behind
 }
 // returns what is left of o after rubbing a circle (centre w, radius r) over it, or null if nothing changed
 function cutAway(o, w, r) {
@@ -4366,8 +4437,8 @@ async function pasteFromButton() {
     hint('There is no picture on the clipboard. Copy one first, or press Ctrl+V on the board.', 3500, true);
   } catch (_) { hint('Press Ctrl+V on the board to paste a picture.', 3500, true); }
 }
-function copySel() { if (!sel.length) return; clip = JSON.stringify(sel); hint(sel.length + ' item' + (sel.length > 1 ? 's' : '') + ' copied.', 1500); }
-function pasteClip() { if (!clip) return; const list = JSON.parse(clip); commit(); for (const o of list) { moveObj(o, V(CM, CM)); delete o.locked; objs().push(o); } sel = objs().slice(-list.length); clip = JSON.stringify(sel); st.tool = 'select'; changed(); }
+function copySel() { if (!sel.length) return; clip = JSON.stringify(withCentres(sel)); hint(sel.length + ' item' + (sel.length > 1 ? 's' : '') + ' copied.', 1500); }
+function pasteClip() { if (!clip) return; const list = JSON.parse(clip); commit(); for (const o of list) { moveObj(o, V(CM, CM)); delete o.locked; if (o.mark === 'x' && o.label) o.label = nextLabel(); objs().push(o); } sel = objs().slice(-list.length); clip = JSON.stringify(sel); st.tool = 'select'; changed(); }
 
 /* ---------------- export ---------------- */
 let dlNS = null;
@@ -4589,8 +4660,8 @@ function toolHint() {
 }
 document.querySelectorAll('[data-inst]').forEach(b => b.addEventListener('click', () => {
   const name = b.dataset.inst, k = I()[name]; k.on = !k.on;
-  if (k.on) { const c = centerW(); if (name === 'prot') k.c = add(c, V(0, 2 * CM)); else if (name === 'compass') { if (!onScreen(k.c)) { k.c = add(c, V(-2 * CM, -1 * CM)); k.p = add(k.c, V(4 * CM, 0)); } } else if (!onScreen(V(k.x, k.y))) { k.x = c.x - (name === 'ruler' ? 15 * CM : 3 * CM); k.y = c.y + 3 * CM; } }
-  const tips = { ruler: 'Drag the ruler to move it, turn it with a round knob. Draw along its edge with the pen or Segment tool.', compass: 'Put the needle on a point. Drag the orange grip to move it, the green grip to turn it without drawing. Pull the blue tab to open or close it (tap it to type a radius), then turn the ridged handle at the top to draw.', prot: 'Drag to move, turn with the knob. With the Point tool, click near the scale to mark an exact angle.', sq: 'Drag to move, turn with the centre knob, draw along any edge. Double-click it to switch 45° / 30°–60°.' };
+  if (k.on) { const c = centerW(); if (name === 'prot') k.c = add(c, V(0, 2 * CM)); else if (name === 'compass') { k.side = 0; if (!onScreen(k.c)) { k.c = add(c, V(-2 * CM, -1 * CM)); k.p = add(k.c, V(4 * CM, 0)); } } else if (!onScreen(V(k.x, k.y))) { k.x = c.x - (name === 'ruler' ? 15 * CM : 3 * CM); k.y = c.y + 3 * CM; } }
+  const tips = { ruler: 'Drag the ruler to move it, turn it with a round knob. Draw along its edge with the pen or Segment tool.', compass: 'Put the needle on a point. Drag the orange grip to move it, the green grip to turn it without drawing. Pull the blue tab to open or close it (tap it for the compass settings: type a radius, show or hide the radius and the centre), then turn the ridged handle at the top to draw.', prot: 'Drag to move, turn with the knob. With the Point tool, click near the scale to mark an exact angle.', sq: 'Drag to move, turn with the centre knob, draw along any edge. Double-click it to switch 45° / 30°–60°.' };
   if (k.on) hint(tips[name], 5200);
   ui(); draw(); save();
 }));
@@ -4690,9 +4761,9 @@ $('expPop').addEventListener('click', e => { const b = e.target.closest('[data-x
 $('closeShot').addEventListener('click', () => $('shotM').classList.remove('open'));
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
 /* settings */
-const SETS = [['sShape', 'inkShape'], ['sSnap', 'snap'], ['sLen', 'lengths'], ['sPen', 'penOnly'], ['sPress', 'pressure'], ['sTitle', 'showTitle'], ['sLabel', 'autoLabel'], ['sHint', 'tips']];
+const SETS = [['sShape', 'inkShape'], ['sSnap', 'snap'], ['sLen', 'lengths'], ['sRad', 'showR'], ['sCen', 'showC'], ['sPen', 'penOnly'], ['sPress', 'pressure'], ['sTitle', 'showTitle'], ['sLabel', 'autoLabel'], ['sHint', 'tips']];
 $('setBtn').addEventListener('click', () => { SETS.forEach(([id, k]) => { $(id).checked = !!st[k]; }); $('sRes').value = String(st.pdfScale); $('sHold').value = String(st.holdMs || 1000); $('sErase').value = st.eraseMode === 'part' ? 'part' : 'stroke'; $('setM').classList.add('open'); });
-SETS.forEach(([id, k]) => $(id).addEventListener('change', e => { st[k] = e.target.checked; changed(); }));
+SETS.forEach(([id, k]) => $(id).addEventListener('change', e => { if (k === 'showR' || k === 'showC') setShow(k, e.target.checked); else st[k] = e.target.checked; changed(); }));
 $('sRes').addEventListener('change', e => { st.pdfScale = Number(e.target.value); save(); });
 $('sHold').addEventListener('change', e => { st.holdMs = Number(e.target.value); save(); });
 $('sErase').addEventListener('change', e => { st.eraseMode = e.target.value; save(); });
@@ -4756,7 +4827,7 @@ $('selbar').addEventListener('click', e => {
   if (a === 'back') { commit(); [...sel].reverse().forEach(o => { A.splice(A.indexOf(o), 1); A.unshift(o); }); changed(); }
   if (a === 'lock') { commit(); [...sel].reverse().forEach(o => { o.locked = true; A.splice(A.indexOf(o), 1); A.unshift(o); }); sel = []; changed(); hint('Set as background: it stays fixed and you can write over it. To move it again: Insert → Worksheets in this section.', 4000, true); }
 });
-function delSel() { if (!sel.length) return; commit(); page().objs = objs().filter(o => !sel.includes(o)); sel = []; changed(true); }
+function delSel() { if (!sel.length) return; commit(); const gone = [...sel, ...loneCentres(sel)]; page().objs = objs().filter(o => !gone.includes(o)); sel = []; changed(true); }
 
 /* keyboard */
 document.addEventListener('keydown', e => {
@@ -4777,7 +4848,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Delete' || e.key === 'Backspace') { if (sel.length) { e.preventDefault(); delSel(); } return; }
   if (e.key === 'Escape') { geoState = { pts: [], line: null, objs: [] }; sel = []; preview = null; drag = null; marquee = null; closePops(); closeCtx(); document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); ui(); draw(); return; }
   if (e.key === ' ') { spaceDown = true; cv.style.cursor = 'grab'; e.preventDefault(); return; }
-  if (sel.length && e.key.startsWith('Arrow')) { e.preventDefault(); const step = (e.shiftKey ? 10 : 1) / view.s, d = { ArrowLeft: V(-step, 0), ArrowRight: V(step, 0), ArrowUp: V(0, -step), ArrowDown: V(0, step) }[e.key]; commit(); sel.forEach(o => moveObj(o, d)); changed(); return; }
+  if (sel.length && e.key.startsWith('Arrow')) { e.preventDefault(); const step = (e.shiftKey ? 10 : 1) / view.s, d = { ArrowLeft: V(-step, 0), ArrowRight: V(step, 0), ArrowUp: V(0, -step), ArrowDown: V(0, step) }[e.key]; commit(); const T = moveTargets(); T.imgs.forEach(o => moveObj(o, d)); T.pts.forEach(q => { q.x += d.x; q.y += d.y; }); changed(); return; }
   if (!sel.length && !mod && !e.altKey && e.key.startsWith('Arrow')) { // nothing selected: the arrow keys scroll the board (Shift scrolls further)
     e.preventDefault(); const sy = boardH() * (e.shiftKey ? 0.6 : 0.15), sx = boardW() * (e.shiftKey ? 0.6 : 0.15);
     if (e.key === 'ArrowDown') view.y -= sy; else if (e.key === 'ArrowUp') view.y += sy; else if (e.key === 'ArrowRight') view.x -= sx; else if (e.key === 'ArrowLeft') view.x += sx;
@@ -4820,7 +4891,7 @@ function shareLink(id) { return location.origin + location.pathname + '?s=' + id
 function sharePayload(sec) {
   const objs = JSON.parse(JSON.stringify(sec.objs)), B = {};
   for (const o of objs) if (o.t === 'image') { if (blobs.has(o.src)) B[o.src] = blobs.get(o.src); if (o.file && blobs.has(o.file)) B[o.file] = blobs.get(o.file); }
-  return { v: 1, name: sec.name, paper: sec.paper, objs, blobs: B, at: Date.now() };
+  return { v: 1, name: sec.name, paper: sec.paper, objs, blobs: B, showR: st.showR !== false, showC: st.showC !== false, at: Date.now() };
 }
 async function sendShare(sec, firstTime) {
   const st2 = $('shState'), data = sharePayload(sec), size = JSON.stringify(data).length;
@@ -4861,6 +4932,7 @@ function showShared(row) {
   const d = row.data || {}, sec = mkSection(String(d.name || row.title || 'Shared board').slice(0, 60), SECCOL[0], d.paper || { color: 'white', rule: 'grid10' });
   sec.objs = Array.isArray(d.objs) ? d.objs.filter(o => o && typeof o.t === 'string') : [];
   for (const k in (d.blobs || {})) if (typeof d.blobs[k] === 'string' && /^data:/.test(d.blobs[k])) { blobs.set(k, d.blobs[k]); imgs.delete(k); }
+  st.showR = d.showR !== false; st.showC = d.showC !== false;
   const nb = mkNotebook('Shared'); nb.sections = [sec]; st.nbs = [nb]; st.cn = 0; nb.cs = 0; viewAt = row.updated_at;
   $('vbTitle').textContent = sec.name; document.title = sec.name + ' · Construction Board';
 }
@@ -4909,6 +4981,7 @@ async function start() {
       }
     } catch (e) { /* nothing to bring over */ }
   }
+  if (loaded && loaded.showR === undefined && loaded.lengths === false) st.showR = false; // lengths and radii used to be one setting
   if (!Array.isArray(st.pens) || st.pens.length !== 4) st.pens = DEF().pens;
   if (!(loaded && loaded.instQuiet)) { // boards saved before this change had the ruler and compass on by default: hide them once
     ['ruler', 'compass', 'prot', 'sq'].forEach(k => { if (st.inst[k]) st.inst[k].on = false; }); st.instQuiet = true; }
